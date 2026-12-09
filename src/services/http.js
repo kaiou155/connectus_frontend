@@ -76,13 +76,15 @@ async function getMock() {
  * - converte respostas de erro em ApiError;
  * - em modo demonstração, desvia a chamada para o back-end simulado com o MESMO contrato.
  */
-async function request(method, path, { body, params, signal } = {}) {
+async function request(method, path, { body, params, signal, chavePlataforma } = {}) {
   const url = `${path}${montarQuery(params)}`;
-  const token = tokenStore.get();
+  // O painel da plataforma não usa a sessão da igreja: autentica só pelo cabeçalho x-plataforma-key
+  const token = chavePlataforma === undefined ? tokenStore.get() : null;
+  const cabecalhosExtras = chavePlataforma === undefined ? {} : { 'x-plataforma-key': chavePlataforma };
 
   if (config.useMock) {
     const handle = await getMock();
-    const res = await handle({ method, url, body, token });
+    const res = await handle({ method, url, body, token, headers: cabecalhosExtras });
     if (res.status === 401 && token) onUnauthorized();
     if (res.status >= 400) {
       falhar(
@@ -108,6 +110,7 @@ async function request(method, path, { body, params, signal } = {}) {
         Accept: 'application/json',
         ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}),
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        ...cabecalhosExtras,
       },
       body: body !== undefined ? JSON.stringify(body) : undefined,
       signal: controller.signal,

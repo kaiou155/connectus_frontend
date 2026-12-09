@@ -126,3 +126,13 @@ export const assinaturaService = {
   trocarPlano: (plano) => http.post('/assinatura/plano', { plano }),
   cancelar: () => http.post('/assinatura/cancelar'),
 };
+
+// Painel interno da plataforma (equipe do Conectus) — autentica pelo cabeçalho x-plataforma-key,
+// não pela sessão de uma igreja. Os cupons voltam no formato do banco (snake_case).
+export const plataformaService = {
+  igrejas: (chave) => http.get('/plataforma/igrejas', { chavePlataforma: chave }),
+  promocoes: (chave) => http.get('/plataforma/promocoes', { chavePlataforma: chave }),
+  criarPromocao: (chave, dados) => http.post('/plataforma/promocoes', dados, { chavePlataforma: chave }),
+  atualizarPromocao: (chave, id, dados) =>
+    http.patch(`/plataforma/promocoes/${id}`, dados, { chavePlataforma: chave }),
+};

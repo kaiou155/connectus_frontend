@@ -9,10 +9,10 @@ import { getDb, salvarDb, proximoId } from './db';
 import { calcularMatching, haversine } from './matching';
 import { geocodificar, normalizar } from './geo';
 import { calcularIdade } from '../../utils/format';
-import { PLANOS, SCORE_MINIMO } from '../../utils/constants';
+import { CHAVE_PLATAFORMA_DEMO, PLANOS, SCORE_MINIMO } from '../../utils/constants';
 import {
-  CUPONS, assinaturaDe, avaliarAcesso, faturaPaga, listarPlanos, mensagemBloqueio, novaAssinaturaEmTeste,
-  planoPublico, resumoAcesso,
+  assinaturaDe, avaliarAcesso, faturaPaga, listarPlanos, mensagemBloqueio, novaAssinaturaEmTeste,
+  planoPublico, promocaoValida, promocoesDe, resumoAcesso,
 } from './assinatura';
 
 const DIA = 86400000;
@@ -238,7 +238,8 @@ function dadosCelula(body) {
 // ---------------------------------------------------------------- rotas
 const rotas = [];
 // semBloqueio: a rota continua aceitando escrita mesmo com a assinatura bloqueada (é por ela que se regulariza)
-const rota = (method, padrao, handler, { publica = false, semBloqueio = false } = {}) => {
+// plataforma: rota do painel interno — não usa a sessão da igreja, exige o cabeçalho x-plataforma-key
+const rota = (method, padrao, handler, { publica = false, semBloqueio = false, plataforma = false } = {}) => {
   const chaves = [];
   const regex = new RegExp(
     `^${padrao.replace(/:(\w+)/g, (_, k) => {
@@ -246,7 +247,7 @@ const rota = (method, padrao, handler, { publica = false, semBloqueio = false } 
       return '([^/]+)';
     })}$`,
   );
-  rotas.push({ method, regex, chaves, handler, publica, semBloqueio });
+  rotas.push({ method, regex, chaves, handler, publica: publica || plataforma, semBloqueio, plataforma });
 };
 
 const situacaoDaIgreja = (db, idIgreja) => resumoAcesso(assinaturaDe(db, idIgreja));
@@ -456,10 +457,14 @@ rota('GET', '/assinatura', ({ db, usuario }) => {
   return ok(montarAssinatura(db, usuario.idIgreja));
 }, opcoesCobranca);
 
-rota('GET', '/assinatura/cupom/:codigo', ({ params }) => {
+rota('GET', '/assinatura/cupom/:codigo', ({ db, params }) => {
   const codigo = params.codigo.trim().toUpperCase();
-  const c = CUPONS[codigo];
-  return ok(c ? { valido: true, codigo, ...c } : { valido: false, codigo, percDesconto: 0, descricao: '' });
+  const p = promocaoValida(db, codigo);
+  return ok(
+    p
+      ? { valido: true, codigo, percDesconto: p.perc_desconto, descricao: p.descricao }
+      : { valido: false, codigo, percDesconto: 0, descricao: '' },
+  );
 }, { publica: true });
 
 // Checkout simulado: em vez do link do Mercado Pago, devolve a tela de retorno do próprio app
@@ -475,8 +480,9 @@ rota('POST', '/assinatura/checkout', ({ db, usuario, body }) => {
   let cupom = null;
   if (body.cupom?.trim()) {
     const codigo = body.cupom.trim().toUpperCase();
-    if (!CUPONS[codigo]) falhar(400, 'Cupom inválido ou expirado.', { campos: { cupom: 'Cupom inválido ou expirado.' } });
-    perc = CUPONS[codigo].percDesconto;
+    const p = promocaoValida(db, codigo);
+    if (!p) falhar(400, 'Cupom inválido ou expirado.', { campos: { cupom: 'Cupom inválido ou expirado.' } });
+    perc = p.perc_desconto;
     cupom = { codigo, percDesconto: perc };
   }
   const valor = Math.round(PLANOS[body.plano].preco * (1 - perc / 100) * 100) / 100;
@@ -503,6 +509,9 @@ rota('POST', '/assinatura/sincronizar', ({ db, usuario }) => {
       checkoutPendente: null,
     });
     a.faturas.push(faturaPaga(a));
+    // como no back-end: o uso do cupom só conta quando o pagamento é confirmado
+    const promo = cupom && promocoesDe(db).find((p) => p.codigo === cupom.codigo);
+    if (promo) promo.total_usos += 1;
   }
   return ok(montarAssinatura(db, usuario.idIgreja));
 }, opcoesCobranca);
@@ -1235,8 +1244,84 @@ rota('GET', '/busca', ({ db, usuario, query }) => {
   });
 });
 
+// ---------------------------------------------------------------- painel interno da plataforma
+const CODIGO_CUPOM = /^[A-Za-z0-9_-]{3,30}$/;
+const dataValida = (v) => typeof v === 'string' && v.trim() !== '' && !Number.isNaN(new Date(v).getTime());
+const inteiroPositivo = (v) => Number.isInteger(v) && v >= 1;
+
+rota('GET', '/plataforma/igrejas', ({ db }) =>
+  ok(
+    [...db.igrejas]
+      .sort((a, b) => a.idIgreja - b.idIgreja)
+      .map((i) => ({
+        idIgreja: i.idIgreja,
+        nomeIgreja: i.nomeIgreja,
+        cidade: i.cidade,
+        estado: i.estado,
+        ativo: i.ativo !== false,
+        assinatura: situacaoDaIgreja(db, i.idIgreja),
+        uso: {
+          membros: db.membros.filter((m) => m.idIgreja === i.idIgreja).length,
+          celulas: db.celulas.filter((c) => c.idIgreja === i.idIgreja).length,
+          usuarios: db.usuarios.filter((u) => u.idIgreja === i.idIgreja).length,
+        },
+      })),
+  ), { plataforma: true });
+
+rota('GET', '/plataforma/promocoes', ({ db }) =>
+  ok([...promocoesDe(db)].sort((a, b) => b.id_promocao - a.id_promocao)), { plataforma: true });
+
+rota('POST', '/plataforma/promocoes', ({ db, body }) => {
+  const campos = {};
+  if (!CODIGO_CUPOM.test(String(body.codigo ?? ''))) campos.codigo = '3 a 30 caracteres (letras, números, - e _).';
+  if (body.descricao !== undefined && String(body.descricao).length > 200) campos.descricao = 'Máximo de 200 caracteres.';
+  if (typeof body.percDesconto !== 'number' || body.percDesconto < 1 || body.percDesconto > 100) {
+    campos.percDesconto = 'Informe um valor entre 1 e 100.';
+  }
+  if (!dataValida(body.dtainicio)) campos.dtainicio = 'Data inválida.';
+  if (!dataValida(body.dtaexpiracao)) campos.dtaexpiracao = 'Data inválida.';
+  if (body.maxUsos !== undefined && !inteiroPositivo(body.maxUsos)) campos.maxUsos = 'Informe um número inteiro maior que zero.';
+  if (Object.keys(campos).length) falhar(400, 'Preencha os campos obrigatórios corretamente.', { campos });
+
+  const promocoes = promocoesDe(db);
+  const codigo = body.codigo.trim().toUpperCase();
+  if (promocoes.some((p) => p.codigo === codigo)) falhar(409, 'Já existe um cupom com este código.');
+  const agora = agoraIso();
+  const nova = {
+    id_promocao: promocoes.reduce((m, p) => Math.max(m, p.id_promocao), 0) + 1,
+    codigo,
+    descricao: body.descricao ?? '',
+    perc_desconto: body.percDesconto,
+    dtainicio: new Date(body.dtainicio).toISOString(),
+    dtaexpiracao: new Date(body.dtaexpiracao).toISOString(),
+    ativo: true,
+    max_usos: body.maxUsos ?? null,
+    total_usos: 0,
+    dtahora_criado: agora,
+    dtahora_atualizado: agora,
+  };
+  promocoes.push(nova);
+  return created(nova);
+}, { plataforma: true });
+
+rota('PATCH', '/plataforma/promocoes/:id', ({ db, body, params }) => {
+  const campos = {};
+  if (body.ativo !== undefined && typeof body.ativo !== 'boolean') campos.ativo = 'Valor inválido.';
+  if (body.dtaexpiracao !== undefined && !dataValida(body.dtaexpiracao)) campos.dtaexpiracao = 'Data inválida.';
+  if (body.maxUsos !== undefined && !inteiroPositivo(body.maxUsos)) campos.maxUsos = 'Informe um número inteiro maior que zero.';
+  if (Object.keys(campos).length) falhar(400, 'Preencha os campos obrigatórios corretamente.', { campos });
+
+  const p = promocoesDe(db).find((x) => x.id_promocao === Number(params.id));
+  if (!p) falhar(404, 'Registro não encontrado.');
+  if (body.ativo !== undefined) p.ativo = body.ativo;
+  if (body.dtaexpiracao) p.dtaexpiracao = new Date(body.dtaexpiracao).toISOString();
+  if (body.maxUsos !== undefined) p.max_usos = body.maxUsos;
+  p.dtahora_atualizado = agoraIso();
+  return ok(p);
+}, { plataforma: true });
+
 // ---------------------------------------------------------------- despachante
-export async function handleMockRequest({ method, url, body, token }) {
+export async function handleMockRequest({ method, url, body, token, headers = {} }) {
   if (import.meta.env?.MODE !== 'test') await esperar(120 + Math.random() * 280); // simula latência de rede
   const db = getDb();
   const [caminho, qs = ''] = url.split('?');
@@ -1247,6 +1332,10 @@ export async function handleMockRequest({ method, url, body, token }) {
     const match = caminho.match(r.regex);
     if (!match) continue;
     const params = Object.fromEntries(r.chaves.map((k, i) => [k, decodeURIComponent(match[i + 1])]));
+
+    if (r.plataforma && headers['x-plataforma-key'] !== CHAVE_PLATAFORMA_DEMO) {
+      return erro(401, 'Chave da plataforma inválida.');
+    }
 
     const usuario = autenticar(db, token);
     if (!r.publica && !usuario) return erro(401, 'Sessão expirada. Entre novamente.');

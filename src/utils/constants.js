@@ -130,3 +130,6 @@ export const UFS = [
 
 /** Pontuação mínima para uma célula ser considerada "compatível". */
 export const SCORE_MINIMO = 65;
+
+/** Chave do painel interno no modo demonstração (no back-end real é PLATAFORMA_ADMIN_KEY). */
+export const CHAVE_PLATAFORMA_DEMO = 'conectus-plataforma';

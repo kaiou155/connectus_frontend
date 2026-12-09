@@ -43,6 +43,16 @@ administrador). A senha das contas de teste é `conectus123`.
 Para mostrar a assinatura: entre como administradora, abra Configurações e use "Simular fim do teste grátis".
 O sistema passa a ficar somente leitura até assinar de novo. No pagamento simulado, o cupom `TCC2026` dá 20% de desconto.
 
+## Painel da plataforma
+
+Área interna da equipe do Conectus em `/plataforma`, separada do ambiente das igrejas: não aparece no menu
+e não usa o login de igreja. Mostra todas as igrejas com plano, situação da assinatura e uso, e permite criar,
+editar, desativar e reativar cupons de desconto.
+
+A entrada pede a chave da plataforma, que é o valor de `PLATAFORMA_ADMIN_KEY` no `.env` do back-end (com ela
+vazia, o back-end desativa o painel). A chave fica só na aba do navegador e some ao fechá-la.
+No modo demonstração a chave é `conectus-plataforma`.
+
 ## Testes
 
 ```bash
