@@ -22,6 +22,41 @@ export const CUPONS = {
   BEMVINDO: { percDesconto: 10, descricao: '10% de desconto na primeira assinatura' },
 };
 
+/**
+ * Cupons cadastrados pela equipe da plataforma (mesmo formato de tb_promocao no back-end).
+ * Criados a partir de CUPONS na primeira vez, para não exigir recriar o banco de demonstração.
+ */
+export function promocoesDe(db, agora = Date.now()) {
+  if (!db.promocoes) {
+    db.promocoes = Object.entries(CUPONS).map(([codigo, c], i) => ({
+      id_promocao: i + 1,
+      codigo,
+      descricao: c.descricao,
+      perc_desconto: c.percDesconto,
+      dtainicio: new Date(agora - 30 * DIA).toISOString(),
+      dtaexpiracao: new Date(agora + 365 * DIA).toISOString(),
+      ativo: true,
+      max_usos: null,
+      total_usos: 0,
+      dtahora_criado: new Date(agora - 30 * DIA).toISOString(),
+      dtahora_atualizado: new Date(agora - 30 * DIA).toISOString(),
+    }));
+  }
+  return db.promocoes;
+}
+
+/** Mesma regra de validarCupom do back-end: ativo, dentro do período e com usos disponíveis. */
+export function promocaoValida(db, codigo, agora = Date.now()) {
+  const p = promocoesDe(db).find((x) => x.codigo === String(codigo ?? '').trim().toUpperCase());
+  const valido =
+    !!p &&
+    p.ativo &&
+    new Date(p.dtainicio).getTime() <= agora &&
+    new Date(p.dtaexpiracao).getTime() >= agora &&
+    (p.max_usos === null || p.total_usos < p.max_usos);
+  return valido ? p : null;
+}
+
 const semInfinito = (n) => (Number.isFinite(n) ? n : null);
 
 /** Mesmo formato de GET /planos do back-end (null = ilimitado). */

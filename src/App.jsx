@@ -28,6 +28,7 @@ import RedefinirSenha from './pages/RedefinirSenha';
 import AlterarSenha from './pages/AlterarSenha';
 import Assinatura from './pages/Assinatura';
 import AssinaturaRetorno from './pages/AssinaturaRetorno';
+import Plataforma from './pages/Plataforma';
 
 const { ADMINISTRADOR, LIDER, VOLUNTARIO } = PERFIS;
 const Router = config.routerMode === 'hash' ? HashRouter : BrowserRouter;
@@ -37,6 +38,7 @@ const Router = config.routerMode === 'hash' ? HashRouter : BrowserRouter;
  *   Voluntário    — cadastro, triagem, lista de espera, consultas
  *   Líder         — membros da própria célula, feedback, saída de membros
  *   Administrador — tudo, incluindo células, usuários, relatórios e configurações
+ *   /plataforma   — painel interno da equipe Conectus (chave PLATAFORMA_ADMIN_KEY, sem login de igreja)
  */
 export default function App() {
   return (
@@ -48,6 +50,8 @@ export default function App() {
             <Route path="/cadastro-igreja" element={<CadastroIgreja />} />
             <Route path="/esqueci-senha" element={<EsqueciSenha />} />
             <Route path="/redefinir-senha" element={<RedefinirSenha />} />
+            {/* painel interno da equipe Conectus: fora do menu e da sessão das igrejas */}
+            <Route path="/plataforma" element={<Plataforma />} />
 
             <Route element={<ProtectedRoute />}>
               <Route path="/alterar-senha" element={<AlterarSenha />} />

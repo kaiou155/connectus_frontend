@@ -268,3 +268,81 @@ describe('Administrador', () => {
     expect(screen.queryByText('Vila Mariana - Jovens')).toBeNull();
   });
 });
+
+describe('painel da plataforma', () => {
+  beforeEach(() => window.sessionStorage.clear());
+
+  async function entrarNoPainel() {
+    ir('/plataforma');
+    render(<App />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Usar a chave de demonstração' }));
+    await screen.findByRole('heading', { name: 'Painel da plataforma' });
+  }
+
+  it('recusa chave inválida e lista as igrejas com a chave correta', async () => {
+    ir('/plataforma');
+    render(<App />);
+    fireEvent.change(await screen.findByLabelText('Chave da plataforma'), { target: { value: 'chave-errada' } });
+    fireEvent.click(screen.getByRole('button', { name: /Entrar no painel/ }));
+    expect((await screen.findByRole('alert')).textContent).toContain('Chave da plataforma inválida');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Usar a chave de demonstração' }));
+    expect(await screen.findByText('Igreja Batista Nova Vida')).toBeTruthy();
+    expect(screen.getByText('Comunidade Ribeirão')).toBeTruthy();
+    // não depende de login de igreja: nenhum menu do sistema aparece
+    expect(screen.queryByRole('link', { name: 'Usuários' })).toBeNull();
+  });
+
+  it('cria, valida e desativa um cupom', async () => {
+    await entrarNoPainel();
+    fireEvent.click(screen.getByRole('button', { name: /Cupons/ }));
+    expect(await screen.findByText('TCC2026')).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: /Novo cupom/ }));
+    let dialogo = await screen.findByRole('dialog');
+    fireEvent.change(within(dialogo).getByLabelText('Código'), { target: { value: 'ab' } });
+    fireEvent.click(within(dialogo).getByRole('button', { name: 'Criar cupom' }));
+    expect(await within(dialogo).findByText('3 a 30 caracteres (letras, números, - e _).')).toBeTruthy();
+    expect(within(dialogo).getByText('Informe um valor entre 1 e 100.')).toBeTruthy();
+
+    fireEvent.change(within(dialogo).getByLabelText('Código'), { target: { value: 'natal25' } });
+    fireEvent.change(within(dialogo).getByLabelText('Desconto (%)'), { target: { value: '25' } });
+    fireEvent.change(within(dialogo).getByLabelText('Válido até'), { target: { value: '2099-12-31' } });
+    fireEvent.change(within(dialogo).getByLabelText('Máximo de usos'), { target: { value: '10' } });
+    fireEvent.click(within(dialogo).getByRole('button', { name: 'Criar cupom' }));
+    expect(await screen.findByText('NATAL25')).toBeTruthy();
+    expect(screen.getByText('0 / 10')).toBeTruthy();
+
+    // o cupom criado no painel passa a valer no pagamento das igrejas
+    const { assinaturaService } = await import('../services/api');
+    expect((await assinaturaService.validarCupom('NATAL25')).percDesconto).toBe(25);
+
+    // código repetido é recusado
+    fireEvent.click(screen.getByRole('button', { name: /Novo cupom/ }));
+    dialogo = await screen.findByRole('dialog');
+    fireEvent.change(within(dialogo).getByLabelText('Código'), { target: { value: 'NATAL25' } });
+    fireEvent.change(within(dialogo).getByLabelText('Desconto (%)'), { target: { value: '5' } });
+    fireEvent.change(within(dialogo).getByLabelText('Válido até'), { target: { value: '2099-12-31' } });
+    fireEvent.click(within(dialogo).getByRole('button', { name: 'Criar cupom' }));
+    expect(await within(dialogo).findByText('Já existe um cupom com este código.')).toBeTruthy();
+    fireEvent.click(within(dialogo).getByRole('button', { name: 'Cancelar' }));
+
+    fireEvent.click(screen.getByRole('button', { name: 'Desativar NATAL25' }));
+    fireEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Desativar' }));
+    expect(await screen.findByRole('button', { name: 'Reativar NATAL25' })).toBeTruthy();
+    expect((await assinaturaService.validarCupom('NATAL25')).valido).toBe(false);
+  });
+
+  it('pagamento com cupom conta um uso', async () => {
+    const { assinaturaService, plataformaService } = await import('../services/api');
+    await entrarComo('Julia Antonieli');
+    const { CHAVE_PLATAFORMA_DEMO } = await import('../utils/constants');
+    // a igreja de demonstração já é assinante; cancela e assina de novo com cupom
+    await assinaturaService.cancelar().catch(() => {});
+    const antes = (await plataformaService.promocoes(CHAVE_PLATAFORMA_DEMO)).find((p) => p.codigo === 'BEMVINDO').total_usos;
+    await assinaturaService.checkout({ plano: 'INTERMEDIARIO', cupom: 'BEMVINDO' });
+    await assinaturaService.sincronizar();
+    const depois = (await plataformaService.promocoes(CHAVE_PLATAFORMA_DEMO)).find((p) => p.codigo === 'BEMVINDO').total_usos;
+    expect(depois).toBe(antes + 1);
+  });
+});

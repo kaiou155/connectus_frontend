@@ -368,6 +368,29 @@ Situação completa (`GET /assinatura`):
 No modo demonstração o pagamento é simulado: o checkout devolve `/assinatura/retorno` em vez do link do
 Mercado Pago, e os cupons `TCC2026` (20%) e `BEMVINDO` (10%) são aceitos.
 
+### Painel da plataforma — tela `/plataforma` (equipe Conectus)
+Não usa o token de igreja: toda requisição leva o cabeçalho `x-plataforma-key` com o valor de
+`PLATAFORMA_ADMIN_KEY`. Chave errada → `401`; chave não configurada no back-end → `503`.
+
+| Método | Rota | Corpo | Resposta |
+| --- | --- | --- | --- |
+| GET | `/plataforma/igrejas` | — | `[{ "idIgreja", "nomeIgreja", "cidade", "estado", "ativo", "assinatura": { "status", "liberado", "motivoBloqueio", "acessoAte", "diasRestantes", "plano" } \| null, "uso": { "membros", "celulas", "usuarios" } }]` |
+| GET | `/plataforma/promocoes` | — | Cupons, do mais novo para o mais antigo (formato abaixo) |
+| POST | `/plataforma/promocoes` | `{ "codigo", "descricao"?, "percDesconto", "dtainicio", "dtaexpiracao", "maxUsos"? }` | Cupom criado. `409` se o código já existe |
+| PATCH | `/plataforma/promocoes/:id` | `{ "ativo"?, "dtaexpiracao"?, "maxUsos"? }` | Cupom atualizado |
+
+`codigo`: 3 a 30 caracteres (letras, números, `-` e `_`), gravado em maiúsculas. `percDesconto`: 1 a 100.
+Datas em ISO 8601; o front envia o início do primeiro dia e o fim do último no horário local.
+`maxUsos` omitido = sem limite; depois de definido, não volta a ser ilimitado.
+
+Os cupons vêm no formato do banco (snake_case):
+```json
+{ "id_promocao": 1, "codigo": "NATAL25", "descricao": "…", "perc_desconto": 25, "dtainicio": "…",
+  "dtaexpiracao": "…", "ativo": true, "max_usos": 10, "total_usos": 0, "dtahora_criado": "…", "dtahora_atualizado": "…" }
+```
+Um cupom é aceito no pagamento quando está ativo, dentro do período e com `total_usos < max_usos`.
+O uso é contado quando o Mercado Pago autoriza a assinatura.
+
 ---
 
 ## Campos presentes nas telas que não aparecem no MER (Figura 18)
