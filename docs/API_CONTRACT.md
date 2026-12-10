@@ -358,10 +358,10 @@ Situação completa (`GET /assinatura`):
 {
   "status": "ATIVA", "liberado": true, "motivoBloqueio": null, "acessoAte": "…", "diasRestantes": 18,
   "planoId": "INTERMEDIARIO", "plano": { "…": "objeto de /planos" }, "planoPendente": null,
-  "valorCobrado": 99, "cupom": null, "fimTeste": null, "vencimento": "…", "ultimoPagamento": "…",
+  "valorCobrado": 119, "cupom": null, "fimTeste": null, "vencimento": "…", "ultimoPagamento": "…",
   "formaCobranca": "MERCADO_PAGO", "podeFazerCheckout": false, "podeCancelar": true, "pagamentosHabilitados": true,
   "uso": { "membros": 104, "celulas": 7, "usuarios": 9 }, "limites": { "…": "…" },
-  "faturas": [{ "idFatura": 1, "mes": 10, "ano": 2026, "plano": "INTERMEDIARIO", "pagoEm": "…", "valorPago": 99, "status": "PAGA" }]
+  "faturas": [{ "idFatura": 1, "mes": 10, "ano": 2026, "plano": "INTERMEDIARIO", "pagoEm": "…", "valorPago": 119, "status": "PAGA" }]
 }
 ```
 
