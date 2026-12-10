@@ -1,0 +1,11 @@
+{
+	admin off
+}
+
+:{$PORT:80} {
+	root * /srv
+	encode gzip
+	# faz as páginas internas (ex.: /celulas) funcionarem ao atualizar a página
+	try_files {path} /index.html
+	file_server
+}
