@@ -37,6 +37,13 @@ export default function MembroDetalhe() {
   };
 
   if (carregando) return <Loading />;
+  if (erro?.status === 404) {
+    return (
+      <EmptyState title="Membro não encontrado" action={<Link className="btn" to="/membros">Voltar aos membros</Link>}>
+        Este cadastro foi excluído ou não existe mais.
+      </EmptyState>
+    );
+  }
   if (erro) return <ErrorState erro={erro} onRetry={recarregar} />;
 
   const admin = temPerfil(PERFIS.ADMINISTRADOR);
