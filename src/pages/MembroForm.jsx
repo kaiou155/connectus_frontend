@@ -7,7 +7,7 @@ import { useToast } from '../context/ToastContext';
 import { useAsync } from '../hooks/useAsync';
 import { ErrorState, Field, Loading, PageHeader, SelectField, TextAreaField, TextField } from '../components/ui';
 import { DIAS_SEMANA, ESTADOS_CIVIS, GENEROS, PERFIS_GRUPO } from '../utils/constants';
-import { formatarCep, formatarTelefone, vazioParaNulo } from '../utils/format';
+import { formatarCep, formatarTelefone, vazioParaNulo, dataLocalISO } from '../utils/format';
 import { temErros, validarMembro } from '../utils/validators';
 
 const vazio = {
@@ -124,15 +124,15 @@ export default function MembroForm() {
       <form className="card" style={{ maxWidth: 760, margin: '0 auto' }} onSubmit={enviar} noValidate>
         <div className="form-grid">
           <TextField className="span-2" label="Nome completo" value={f.nomeCompleto} onChange={set('nomeCompleto')} error={erros.nomeCompleto} placeholder="Maria da Silva" autoFocus={!edicao} />
-          <TextField label="Data de nascimento" type="date" value={f.dataNascimento} onChange={set('dataNascimento')} error={erros.dataNascimento} max={new Date().toISOString().slice(0, 10)} />
+          <TextField label="Data de nascimento" type="date" value={f.dataNascimento} onChange={set('dataNascimento')} error={erros.dataNascimento} max={dataLocalISO()} />
           <SelectField label="Gênero" value={f.genero} onChange={set('genero')} options={GENEROS} placeholder="Selecione" error={erros.genero} />
           <SelectField label="Estado civil" value={f.estadoCivil} onChange={set('estadoCivil')} options={ESTADOS_CIVIS} placeholder="Selecione" error={erros.estadoCivil} />
-          <TextField label="Telefone" type="tel" inputMode="tel" value={f.telefone} onChange={set('telefone', formatarTelefone)} error={erros.telefone} placeholder="(11) 99999-9999" />
+          <TextField label="Telefone" type="tel" inputMode="tel" value={f.telefone} onChange={set('telefone', formatarTelefone)} error={erros.telefone} placeholder="(16) 99999-9999" />
           <TextField className="span-2" label="E-mail" type="email" value={f.email} onChange={set('email')} error={erros.email} hint="Opcional" placeholder="maria@email.com" />
 
           <TextField label="CEP" inputMode="numeric" value={f.cep} onChange={set('cep', formatarCep)} onBlur={consultarCep} error={erros.cep} hint={cepStatus || 'Preenche bairro e cidade automaticamente'} placeholder="00000-000" />
-          <TextField label="Bairro" value={f.bairro} onChange={set('bairro')} error={erros.bairro} placeholder="Vila Mariana" />
-          <TextField label="Cidade" value={f.cidade} onChange={set('cidade')} error={erros.cidade} placeholder="São Paulo" />
+          <TextField label="Bairro" value={f.bairro} onChange={set('bairro')} error={erros.bairro} placeholder="Ribeirânia" />
+          <TextField label="Cidade" value={f.cidade} onChange={set('cidade')} error={erros.cidade} placeholder="Ribeirão Preto" />
           <SelectField label="Perfil / interesse" value={f.perfilInteresse} onChange={set('perfilInteresse')} options={PERFIS_GRUPO} placeholder="Sem preferência" hint="Considerado no matching" />
         </div>
 
