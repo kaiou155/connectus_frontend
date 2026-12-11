@@ -304,6 +304,13 @@ export default function TriagemMembro() {
   };
 
   if (membro.carregando) return <Loading />;
+  if (membro.erro?.status === 404) {
+    return (
+      <EmptyState title="Membro não encontrado" action={<Link className="btn" to="/triagem">Voltar à triagem</Link>}>
+        Este cadastro foi excluído ou não existe mais.
+      </EmptyState>
+    );
+  }
   if (membro.erro) return <ErrorState erro={membro.erro} onRetry={membro.recarregar} />;
   const m = membro.dados;
 
