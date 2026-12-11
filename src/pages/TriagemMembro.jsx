@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { CheckCircle2, Clock, Hand, MapPin, PartyPopper, Phone, Sparkles, ThumbsDown, Timer, UserPlus } from 'lucide-react';
+import { CheckCircle2, Clock, Hand, MapPin, MessageCircle, PartyPopper, Phone, Sparkles, ThumbsDown, Timer, UserPlus } from 'lucide-react';
 import { celulaService, listaEsperaService, membroService, triagemService } from '../services/api';
 import { config } from '../services/config';
 import { useAsync } from '../hooks/useAsync';
@@ -12,6 +12,18 @@ import {
 import { CelulaDetalhesModal, encontroTexto } from '../components/domain';
 import { DIAS_SEMANA, PERFIS_GRUPO, diaLabel, estadoCivilLabel, perfilGrupoLabel } from '../utils/constants';
 import { formatarHorario } from '../utils/format';
+
+function restricaoPerfil(celula, membro) {
+  if (celula.perfilGrupo === 'MULHERES' && membro.genero !== 'F') return 'Exclusiva para mulheres';
+  if (celula.perfilGrupo === 'HOMENS' && membro.genero !== 'M') return 'Exclusiva para homens';
+  return null;
+}
+
+function linkWhatsapp(telefone, texto) {
+  let d = String(telefone ?? '').replace(/\D/g, '');
+  if (d.length === 10 || d.length === 11) d = `55${d}`;
+  return d ? `https://wa.me/${d}?text=${encodeURIComponent(texto)}` : null;
+}
 
 function ResumoMembro({ m }) {
   return (
@@ -42,7 +54,6 @@ function ResumoMembro({ m }) {
 /** Sugestões do algoritmo de matching (top 3). */
 function TriagemAutomatica({ membro, onEscolher, onManual, onEspera, onDetalhes }) {
   const toast = useToast();
-  // mede o tempo de resposta percebido pelo voluntário (meta: até 3 s)
   const { dados, erro, carregando, recarregar } = useAsync(async () => {
     const inicio = performance.now();
     const r = await triagemService.matching(membro.idMembro);
@@ -74,7 +85,7 @@ function TriagemAutomatica({ membro, onEscolher, onManual, onEspera, onDetalhes 
   return (
     <>
       <div className="row small muted" style={{ marginBottom: 12 }}>
-        <Timer size={14} /> Resposta em {(dados.respostaMs / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 2 })} s (meta ≤ 3 s) ·
+        <Timer size={14} /> Resposta em {(dados.respostaMs / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 2 })} s ·
         compatibilidade mínima {dados.scoreMinimo}%
       </div>
 
@@ -150,7 +161,7 @@ function TriagemAutomatica({ membro, onEscolher, onManual, onEspera, onDetalhes 
 }
 
 /** Listagem completa de células, com filtros. */
-function TriagemManual({ onEscolher, onEspera, onDetalhes }) {
+function TriagemManual({ membro, onEscolher, onEspera, onDetalhes }) {
   const [filtros, setFiltros] = useState({ bairro: '', perfil: '', dia: '', comVagas: 'true' });
   const set = (k) => (e) => setFiltros((f) => ({ ...f, [k]: e.target.value }));
   const { dados, erro, carregando, recarregar } = useAsync(
@@ -176,13 +187,17 @@ function TriagemManual({ onEscolher, onEspera, onDetalhes }) {
         </EmptyState>
       )}
       <div className="stack">
-        {dados?.map((c) => (
-          <div className="list-row" key={c.idCelula} style={{ opacity: c.lotada ? 0.6 : 1 }}>
+        {dados?.map((c) => {
+          const restricao = restricaoPerfil(c, membro);
+          const bloqueada = c.lotada || Boolean(restricao);
+          return (
+          <div className="list-row" key={c.idCelula} style={{ opacity: bloqueada ? 0.6 : 1 }}>
             <div className="list-row__main">
               <div className="row" style={{ gap: 8 }}>
                 <span className="list-row__name">{c.nomeCelula}</span>
                 <Badge>{perfilGrupoLabel(c.perfilGrupo)} {c.faixaEtaria}</Badge>
                 {c.lotada && <Badge tone="danger">Lotada</Badge>}
+                {restricao && <Badge tone="danger">{restricao}</Badge>}
               </div>
               <div className="small muted">
                 {encontroTexto(c)} · {c.bairro} · Líder {c.lider?.nome}
@@ -192,11 +207,12 @@ function TriagemManual({ onEscolher, onEspera, onDetalhes }) {
               <OccupancyBar atual={c.capacidadeAtual} maxima={c.capacidadeMaxima} />
             </div>
             <button className="btn btn--sm" onClick={() => onDetalhes(c.idCelula)}>Detalhes</button>
-            <button className="btn btn--sm btn--primary" disabled={c.lotada} onClick={() => onEscolher(c, 'MANUAL')} title={c.lotada ? 'Célula lotada' : undefined}>
+            <button className="btn btn--sm btn--primary" disabled={bloqueada} onClick={() => onEscolher(c, 'MANUAL')} title={restricao ?? (c.lotada ? 'Célula lotada' : undefined)}>
               Selecionar
             </button>
           </div>
-        ))}
+          );
+        })}
       </div>
     </>
   );
@@ -204,6 +220,14 @@ function TriagemManual({ onEscolher, onEspera, onDetalhes }) {
 
 function Sucesso({ resultado }) {
   const { membro, celula } = resultado;
+  const mensagem = [
+    `Olá, ${celula.lider?.nome ?? 'líder'}! Aqui é da equipe de integração.`,
+    `${membro.nomeCompleto} acabou de ser conectado(a) à ${celula.nomeCelula} pelo Conectus.`,
+    membro.telefone ? `Telefone: ${membro.telefone}` : null,
+    membro.bairro ? `Bairro: ${membro.bairro}` : null,
+    'Você pode entrar em contato para dar as boas-vindas e convidar para o próximo encontro?',
+  ].filter(Boolean).join('\n');
+  const whatsapp = linkWhatsapp(celula.lider?.telefone, mensagem);
   return (
     <div className="card" style={{ maxWidth: 620, margin: '0 auto', textAlign: 'center', padding: 32 }}>
       <PartyPopper size={40} color="var(--accent)" />
@@ -219,6 +243,11 @@ function Sucesso({ resultado }) {
         {celula.lider?.telefone && (
           <a className="btn btn--sm" style={{ marginTop: 8 }} href={`tel:${celula.lider.telefone.replace(/\D/g, '')}`}>
             <Phone size={14} /> {celula.lider.telefone}
+          </a>
+        )}
+        {whatsapp && (
+          <a className="btn btn--sm btn--primary" style={{ marginTop: 8, marginLeft: 8 }} href={whatsapp} target="_blank" rel="noreferrer">
+            <MessageCircle size={14} /> Avisar o líder no WhatsApp
           </a>
         )}
       </div>
@@ -316,6 +345,7 @@ export default function TriagemMembro() {
           ) : (
             <TriagemManual
               key={chave}
+              membro={m}
               onEscolher={(celula, mo) => setEscolha({ celula, modo: mo })}
               onEspera={enviarEspera}
               onDetalhes={setDetalhes}
@@ -332,13 +362,13 @@ export default function TriagemMembro() {
             ? (c) => (
                 <button
                   className="btn btn--primary"
-                  disabled={c.lotada}
+                  disabled={c.lotada || Boolean(restricaoPerfil(c, m))}
                   onClick={() => {
                     setDetalhes(null);
                     setEscolha({ celula: c, modo: modo === 'MANUAL' ? 'MANUAL' : 'AUTOMATICA' });
                   }}
                 >
-                  {c.lotada ? 'Lotada' : 'Escolher esta célula'}
+                  {c.lotada ? 'Lotada' : restricaoPerfil(c, m) ?? 'Escolher esta célula'}
                 </button>
               )
             : undefined
