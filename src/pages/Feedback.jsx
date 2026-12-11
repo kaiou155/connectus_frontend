@@ -7,7 +7,7 @@ import { useToast } from '../context/ToastContext';
 import { Avatar, Badge, EmptyState, ErrorState, Loading, Modal, PageHeader, Segmented, SelectField, TextAreaField, TextField } from '../components/ui';
 import { LinkMembro, SaidaMembroModal } from '../components/domain';
 import { PERFIS, STATUS_ADAPTACAO, statusAdaptacaoLabel } from '../utils/constants';
-import { formatarData, vazioParaNulo } from '../utils/format';
+import { formatarData, vazioParaNulo, dataLocalISO } from '../utils/format';
 
 const ICONES = { RESPONDEU: CheckCircle2, NAO_RESPONDEU: XCircle, PARTICIPANDO: Sparkles };
 
@@ -24,7 +24,7 @@ function FeedbackCompletoModal({ item, onClose, onSalvo }) {
         statusAdaptacao: item.ultimoFeedback?.statusAdaptacao ?? '',
         notaIntegracao: '',
         permaneceuNaCelula: 'true',
-        dataVisita: new Date().toISOString().slice(0, 10),
+        dataVisita: dataLocalISO(),
         dataProximoContato: '',
         comentariosMembro: '',
         avaliacaoLider: '',
@@ -129,7 +129,7 @@ export default function Feedback() {
         idMembro: item.membro.idMembro,
         statusAdaptacao,
         permaneceuNaCelula: true,
-        dataVisita: statusAdaptacao === 'PARTICIPANDO' ? new Date().toISOString().slice(0, 10) : null,
+        dataVisita: statusAdaptacao === 'PARTICIPANDO' ? dataLocalISO() : null,
         avaliacaoLider: comentarios[item.membro.idMembro] ?? '',
       });
       toast.sucesso(`${item.membro.nomeCompleto}: ${statusAdaptacaoLabel(statusAdaptacao).toLowerCase()}.`);
@@ -142,7 +142,7 @@ export default function Feedback() {
     }
   };
 
-  const limite = new Date(Date.now() - 60 * 86400000).toISOString().slice(0, 10);
+  const limite = dataLocalISO(new Date(Date.now() - 60 * 86400000));
   const todos = dados?.itens ?? [];
   const itens = periodo === 'RECENTES' ? todos.filter((i) => !i.dataEntrada || i.dataEntrada >= limite) : todos;
 
