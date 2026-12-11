@@ -6,7 +6,7 @@ import { config } from '../services/config';
 import { useToast } from '../context/ToastContext';
 import { EmptyState, ErrorState, Loading, OccupancyBar, PageHeader, Segmented, StatusMembroBadge, TextField } from '../components/ui';
 import { STATUS_MEMBRO, perfilGrupoLabel } from '../utils/constants';
-import { formatarData, formatarNumero, mesCurto, tempoRelativo } from '../utils/format';
+import { formatarData, formatarNumero, mesCurto, tempoRelativo, dataLocalISO } from '../utils/format';
 import { baixarArquivo, gerarCsv } from '../utils/csv';
 
 function BarChart({ dados, rotulo = (d) => d.mes, valor = (d) => d.total }) {
@@ -55,7 +55,7 @@ function VisaoGeral() {
   return (
     <>
       <div className="grid grid--4">
-        <Kpi label="Membros ativos" valor={formatarNumero(k.membrosAtivos)} detalhe={`+${k.novosSemana} esta semana`} />
+        <Kpi label="Membros ativos" valor={formatarNumero(k.membrosAtivos)} detalhe={`+${k.novosSemana} cadastrados esta semana`} />
         <Kpi label="Células" valor={k.celulasAtivas} detalhe={`${k.taxaOcupacao}% de ocupação`} />
         <Kpi label="Líderes" valor={k.lideres} detalhe={`${k.pendentes} aguardando triagem`} />
         <Kpi label="Conexão" valor={`${k.taxaConexao}%`} detalhe="cadastrados no mês já alocados" />
@@ -252,14 +252,14 @@ const ABAS = [
 const seisMesesAtras = () => {
   const d = new Date();
   d.setMonth(d.getMonth() - 6);
-  return d.toISOString().slice(0, 10);
+  return dataLocalISO(d);
 };
 
 // Gerar relatório
 export default function Relatorios() {
   const toast = useToast();
   const [aba, setAba] = useState('GERAL');
-  const [periodo, setPeriodo] = useState({ de: seisMesesAtras(), ate: new Date().toISOString().slice(0, 10) });
+  const [periodo, setPeriodo] = useState({ de: seisMesesAtras(), ate: dataLocalISO() });
   const [exportar] = useState(() => ({ current: null }));
 
   const exportarCsv = () => {
@@ -272,7 +272,7 @@ export default function Relatorios() {
       toast.erro('Não há dados para exportar nesta aba.');
       return;
     }
-    baixarArquivo(csv, `conectus-${aba.toLowerCase()}-${new Date().toISOString().slice(0, 10)}.csv`);
+    baixarArquivo(csv, `conectus-${aba.toLowerCase()}-${dataLocalISO()}.csv`);
   };
 
   const trocarAba = (v) => {
