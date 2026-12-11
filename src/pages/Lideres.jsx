@@ -7,7 +7,6 @@ import { perfilGrupoLabel } from '../utils/constants';
 
 const mesAno = (iso) => new Date(iso).toLocaleDateString('pt-BR', { month: 'short', year: 'numeric' }).replace('.', '');
 
-// Tela de líderes e detalhes
 export default function Lideres() {
   const [q, setQ] = useState('');
   const busca = useDebounce(q);

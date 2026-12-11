@@ -18,7 +18,7 @@ const celula = (over) => ({
 });
 
 const membro = (over) => ({
-  dataNascimento: '2002-05-10', // 24 anos
+  dataNascimento: '2002-05-10',
   genero: 'F',
   estadoCivil: 'SOLTEIRO',
   perfilInteresse: 'JOVENS',
@@ -67,8 +67,8 @@ describe('calcularMatching', () => {
 
   it('ordena pelo escore e limita a 3 sugestões', () => {
     const cels = [
-      celula({ idCelula: 1, latitude: -23.5025, longitude: -46.6251 }), // Santana, longe
-      celula({ idCelula: 2 }), // ideal
+      celula({ idCelula: 1, latitude: -23.5025, longitude: -46.6251 }),
+      celula({ idCelula: 2 }),
       celula({ idCelula: 3, diaSemana: 'SEX' }),
       celula({ idCelula: 4, faixaEtaria: '40-60' }),
     ];

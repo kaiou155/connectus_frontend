@@ -7,7 +7,6 @@ import { Avatar, Badge, EmptyState, ErrorState, Loading, PageHeader, StatusMembr
 import { CelulaDetalhesModal, encontroTexto } from '../components/domain';
 import { perfilGrupoLabel } from '../utils/constants';
 
-// Busca global (cabeçalho)
 export default function Busca() {
   const [params] = useSearchParams();
   const q = params.get('q') ?? '';

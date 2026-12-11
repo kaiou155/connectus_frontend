@@ -51,7 +51,6 @@ function ResumoMembro({ m }) {
   );
 }
 
-/** Sugestões do algoritmo de matching (top 3). */
 function TriagemAutomatica({ membro, onEscolher, onManual, onEspera, onDetalhes }) {
   const toast = useToast();
   const { dados, erro, carregando, recarregar } = useAsync(async () => {
@@ -90,7 +89,6 @@ function TriagemAutomatica({ membro, onEscolher, onManual, onEspera, onDetalhes 
       </div>
 
       {compativeis.length === 0 && (
-        // nenhuma célula compatível
         <div className="alert" style={{ marginBottom: 14 }}>
           <Clock size={18} />
           <div className="spacer">
@@ -160,7 +158,6 @@ function TriagemAutomatica({ membro, onEscolher, onManual, onEspera, onDetalhes 
   );
 }
 
-/** Listagem completa de células, com filtros. */
 function TriagemManual({ membro, onEscolher, onEspera, onDetalhes }) {
   const [filtros, setFiltros] = useState({ bairro: '', perfil: '', dia: '', comVagas: 'true' });
   const set = (k) => (e) => setFiltros((f) => ({ ...f, [k]: e.target.value }));
@@ -181,7 +178,6 @@ function TriagemManual({ membro, onEscolher, onEspera, onDetalhes }) {
       {carregando && !dados && <Loading />}
       {erro && <ErrorState erro={erro} onRetry={recarregar} />}
       {dados && dados.length === 0 && (
-        // nenhuma célula encontrada com os filtros
         <EmptyState title="Nenhuma célula encontrada com esses filtros" action={<button className="btn btn--sm" onClick={onEspera}>Enviar para lista de espera</button>}>
           Tente ampliar os critérios de busca (bairro, perfil ou dia).
         </EmptyState>
@@ -259,7 +255,6 @@ function Sucesso({ resultado }) {
   );
 }
 
-// Triagem de um membro
 export default function TriagemMembro() {
   const { id } = useParams();
   const [params, setParams] = useSearchParams();
@@ -273,7 +268,7 @@ export default function TriagemMembro() {
   const [detalhes, setDetalhes] = useState(null);
   const [enviando, setEnviando] = useState(false);
   const [resultado, setResultado] = useState(null);
-  const [chave, setChave] = useState(0); // força novo matching após conflito
+  const [chave, setChave] = useState(0);
 
   useEffect(() => setResultado(null), [id]);
 

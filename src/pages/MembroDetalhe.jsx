@@ -22,7 +22,6 @@ export default function MembroDetalhe() {
   const [excluir, setExcluir] = useState(false);
   const [excluindo, setExcluindo] = useState(false);
 
-  // Exclusão definitiva a pedido do titular dos dados (LGPD). Não há como desfazer.
   const confirmarExclusao = async () => {
     setExcluindo(true);
     try {

@@ -17,10 +17,6 @@ const vazio = {
   consentimentoLgpd: false,
 };
 
-/**
- * Cadastro de membro e edição pelo administrador.
- * Após o cadastro o voluntário é levado direto para a triagem do membro.
- */
 export default function MembroForm() {
   const { id } = useParams();
   const edicao = Boolean(id);

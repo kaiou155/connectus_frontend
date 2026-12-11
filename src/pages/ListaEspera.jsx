@@ -7,7 +7,6 @@ import { useToast } from '../context/ToastContext';
 import { Avatar, EmptyState, ErrorState, Loading, PageHeader, ScoreBadge } from '../components/ui';
 import { tempoRelativo } from '../utils/format';
 
-// Gerenciar lista de espera
 export default function ListaEspera() {
   const navigate = useNavigate();
   const toast = useToast();

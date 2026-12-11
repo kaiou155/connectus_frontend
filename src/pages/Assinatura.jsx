@@ -22,7 +22,6 @@ const RECURSOS = [
   ['Usuários do sistema', 'usuarios'],
 ];
 
-/** O Mercado Pago devolve um endereço externo; o modo demonstração devolve uma rota do próprio app. */
 function irParaPagamento(initPoint, navigate) {
   if (/^https?:\/\//.test(initPoint)) window.location.assign(initPoint);
   else navigate(initPoint);
@@ -137,7 +136,6 @@ function CheckoutModal({ plano, emailAdmin, onClose }) {
   );
 }
 
-// Assinatura da igreja: situação, uso, troca de plano, pagamento e cancelamento
 export default function Assinatura() {
   const { usuario, atualizarSessao } = useAuth();
   const toast = useToast();

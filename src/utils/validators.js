@@ -1,8 +1,3 @@
-/**
- * Validações de formulário no cliente.
- * O back-end deve repetir estas validações — o front-end só antecipa o erro ao usuário.
- */
-
 export const isEmail = (v = '') => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim());
 
 export const isTelefone = (v = '') => {
@@ -75,7 +70,6 @@ export function validarIgreja(i, { exigirPlano = false } = {}) {
   return erros;
 }
 
-/** Nova senha + confirmação (mesmo mínimo exigido pelo back-end). */
 export function validarNovaSenha({ novaSenha = '', confirmacao = '' }) {
   const erros = {};
   if (novaSenha.length < 8) erros.novaSenha = 'Mínimo de 8 caracteres.';

@@ -143,7 +143,6 @@ export const Avatar = ({ nome, size, soft }) => (
   </span>
 );
 
-/** Ocupação da célula, com destaque quando está lotando. */
 export function OccupancyBar({ atual, maxima, compacto }) {
   const pct = maxima ? Math.min(100, Math.round((atual / maxima) * 100)) : 0;
   const classe = pct >= 100 ? 'occupancy__bar--full' : pct >= 85 ? 'occupancy__bar--high' : '';
@@ -244,7 +243,6 @@ const NOMES_CRITERIO = {
   perfil: 'Perfil do grupo',
 };
 
-/** Transparência do algoritmo: mostra a contribuição de cada critério (criterios_score). */
 export function CriteriosScore({ criterios }) {
   if (!criterios) return null;
   return (

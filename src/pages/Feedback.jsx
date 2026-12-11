@@ -11,7 +11,6 @@ import { formatarData, vazioParaNulo, dataLocalISO } from '../utils/format';
 
 const ICONES = { RESPONDEU: CheckCircle2, NAO_RESPONDEU: XCircle, PARTICIPANDO: Sparkles };
 
-/** Formulário completo de feedback: nota, permanência, datas e observações. */
 function FeedbackCompletoModal({ item, onClose, onSalvo }) {
   const toast = useToast();
   const [f, setF] = useState({});
@@ -35,7 +34,6 @@ function FeedbackCompletoModal({ item, onClose, onSalvo }) {
   const set = (k) => (e) => setF((v) => ({ ...v, [k]: e.target.value }));
 
   const salvar = async () => {
-    // campos obrigatórios
     if (!f.statusAdaptacao || !f.notaIntegracao) {
       setErro('Informe o status de adaptação e a nota de integração.');
       return;
@@ -100,7 +98,6 @@ function FeedbackCompletoModal({ item, onClose, onSalvo }) {
   );
 }
 
-// Registrar feedback
 export default function Feedback() {
   const { usuario, temPerfil } = useAuth();
   const toast = useToast();

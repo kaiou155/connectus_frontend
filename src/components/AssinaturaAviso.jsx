@@ -13,10 +13,6 @@ const MOTIVOS = {
 
 const dias = (n) => `${n} ${n === 1 ? 'dia' : 'dias'}`;
 
-/**
- * Faixa no topo das telas com a situação da assinatura da igreja.
- * Não aparece quando a assinatura está ativa e em dia.
- */
 export default function AssinaturaAviso() {
   const { usuario } = useAuth();
   const a = usuario?.assinatura;
@@ -69,7 +65,6 @@ export default function AssinaturaAviso() {
     );
   }
 
-  // CANCELADA: acesso até o fim do período já pago
   return (
     <div className="alert alert--info no-print" style={{ marginBottom: 18 }}>
       <Clock size={18} />

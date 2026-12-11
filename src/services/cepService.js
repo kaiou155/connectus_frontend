@@ -1,8 +1,3 @@
-/**
- * Consulta de endereço por CEP (ViaCEP — serviço público e gratuito).
- * A geolocalização (latitude/longitude) é responsabilidade do back-end, que a calcula
- * a partir do CEP ao persistir o membro ou a célula.
- */
 export async function buscarCep(cep) {
   const digitos = String(cep).replace(/\D/g, '');
   if (digitos.length !== 8) return null;
@@ -22,7 +17,7 @@ export async function buscarCep(cep) {
       estado: d.uf,
     };
   } catch {
-    return null; // sem rede ou bloqueado: o usuário preenche manualmente
+    return null;
   } finally {
     clearTimeout(timer);
   }

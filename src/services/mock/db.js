@@ -1,18 +1,11 @@
-/**
- * Banco de dados simulado (modo demonstração).
- * As coleções espelham as tabelas do MER. Os dados ficam no localStorage
- * do navegador para que as alterações sobrevivam a um recarregamento da página.
- */
 import { storage } from '../../utils/storage';
 import { geocodificar } from './geo';
 import { assinaturaDe } from './assinatura';
 
 const DB_KEY = 'conectus.mockdb.v1';
-// aumente quando o formato do banco simulado mudar (versão 2: assinaturas e recuperação de senha)
 const VERSAO = 2;
 const DIA = 86400000;
 
-// PRNG determinístico (mulberry32) — a mesma semente gera sempre os mesmos dados
 function criarRandom(semente) {
   let a = semente;
   return () => {
@@ -59,7 +52,6 @@ const CEPS = {
 const iso = (ms) => new Date(ms).toISOString();
 const isoDia = (ms) => new Date(ms).toISOString().slice(0, 10);
 
-/** Senha de todas as contas de demonstração. No back-end real é guardado apenas o hash bcrypt. */
 export const SENHA_DEMO = 'conectus123';
 
 export function criarSeed(agora = Date.now()) {
@@ -166,7 +158,6 @@ export function criarSeed(agora = Date.now()) {
     return idLog;
   };
 
-  // Integrantes de cada célula — distribuídos nos últimos ~7 meses com tendência de crescimento
   const destaqueVilaMariana = ['Letícia Prado', 'Lucas Reis', 'Bruno Lima', 'Camila Souza', 'Diego Alves'];
   celulas.forEach((cel) => {
     const { min, max } = (() => {
@@ -182,7 +173,6 @@ export function criarSeed(agora = Date.now()) {
       if (destaque) genero = ['Letícia Prado', 'Camila Souza'].includes(destaque) ? 'F' : 'M';
       const nome = destaque ?? `${escolher(genero === 'F' ? NOMES_F : NOMES_M)} ${escolher(SOBRENOMES)} ${escolher(SOBRENOMES)}`;
       const idade = entre(min, Math.min(max, min + 22));
-      // datas: os últimos 5 de Vila Mariana são recentes (aparecem no feedback do líder)
       const diasAtras = destaque
         ? 2 + (cel.ocupacaoSeed - i) * 4
         : Math.floor((1 - Math.sqrt(rnd())) * 210) + 20;
@@ -213,7 +203,6 @@ export function criarSeed(agora = Date.now()) {
     delete cel.ocupacaoSeed;
   });
 
-  // Saídas registradas — histórico de células
   [5, 23, 47].forEach((id, idx) => {
     const m = membros.find((x) => x.idMembro === id);
     if (!m) return;
@@ -224,7 +213,6 @@ export function criarSeed(agora = Date.now()) {
     m.statusMembro = 'DESLIGADO';
     m.idCelulaAlocada = null;
     cel.capacidadeAtual -= 1;
-    // repõe a ocupação original com um novo integrante
     const novo = novoMembro({
       nomeCompleto: `${escolher(NOMES_M)} ${escolher(SOBRENOMES)}`, dataNascimento: m.dataNascimento,
       genero: m.genero, estadoCivil: m.estadoCivil, telefone: m.telefone, bairro: m.bairro,
@@ -237,7 +225,6 @@ export function criarSeed(agora = Date.now()) {
     alocar(novo, cel, agora - (7 + idx) * DIA);
   });
 
-  // Aguardando triagem
   const pendentes = [
     ['Mariana Costa', 24, 'F', 'SOLTEIRO', 'Vila Mariana', [['QUA', '19:00', '22:00']], 'JOVENS'],
     ['João Henrique', 31, 'M', 'CASADO', 'Campo Belo', [['SEX', '19:00', '22:00'], ['SAB', '', '']], 'CASAIS'],
@@ -257,10 +244,7 @@ export function criarSeed(agora = Date.now()) {
     );
   });
 
-  // Lista de espera
   const listaEspera = [];
-  // Patrícia chegou quando Pinheiros - Mulheres estava lotada: hoje há vaga (notificação de vaga aberta).
-  // Sérgio só pode aos sábados — a célula ideal (Lapa - Famílias) está lotada.
   const espera = [
     ['Aline Faria', 15, 'F', 'SOLTEIRO', 'Itaim Bibi', 3, 'Idade abaixo da faixa das células disponíveis.', [['DOM', '', '']], ''],
     ['Sérgio Pacheco', 52, 'M', 'CASADO', 'Brás', 5, 'Célula compatível (Lapa - Famílias) lotada.', [['SAB', '16:00', '19:00']], 'FAMILIAS'],
@@ -283,7 +267,6 @@ export function criarSeed(agora = Date.now()) {
     });
   });
 
-  // as duas igrejas do cenário já são assinantes em dia
   const comAssinaturas = { igrejas, assinaturas: [] };
   igrejas.forEach((i) => assinaturaDe(comAssinaturas, i.idIgreja, agora));
 
@@ -305,7 +288,6 @@ let cache = null;
 export function getDb() {
   if (!cache) {
     cache = storage.getJson(DB_KEY);
-    // banco salvo por uma versão anterior do front: recria o cenário de demonstração
     if (!cache || cache.versao !== VERSAO) {
       cache = criarSeed();
       salvarDb();

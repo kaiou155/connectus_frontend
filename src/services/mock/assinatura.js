@@ -1,31 +1,14 @@
-/**
- * Assinatura no modo demonstração — mesmas regras do back-end (src/assinatura/situacao.ts):
- *
- *   TESTE     -> liberado até o fim do teste grátis
- *   ATIVA     -> liberado até o vencimento; depois entra em atraso
- *   ATRASADA  -> liberado até vencimento + carência
- *   CANCELADA -> liberado até o fim do período já pago
- *   EXPIRADA  -> sistema em modo somente leitura
- *
- * O pagamento pelo Mercado Pago é simulado: o checkout devolve um link interno
- * (/assinatura/retorno) e a sincronização confirma o pagamento.
- */
 import { PLANOS } from '../../utils/constants';
 
 export const TRIAL_DIAS = 7;
 export const CARENCIA_DIAS = 5;
 const DIA = 86400000;
 
-/** Cupons válidos no modo demonstração. */
 export const CUPONS = {
   TCC2026: { percDesconto: 20, descricao: '20% de desconto para a banca do TCC' },
   BEMVINDO: { percDesconto: 10, descricao: '10% de desconto na primeira assinatura' },
 };
 
-/**
- * Cupons cadastrados pela equipe da plataforma (mesmo formato de tb_promocao no back-end).
- * Criados a partir de CUPONS na primeira vez, para não exigir recriar o banco de demonstração.
- */
 export function promocoesDe(db, agora = Date.now()) {
   if (!db.promocoes) {
     db.promocoes = Object.entries(CUPONS).map(([codigo, c], i) => ({
@@ -45,7 +28,6 @@ export function promocoesDe(db, agora = Date.now()) {
   return db.promocoes;
 }
 
-/** Mesma regra de validarCupom do back-end: ativo, dentro do período e com usos disponíveis. */
 export function promocaoValida(db, codigo, agora = Date.now()) {
   const p = promocoesDe(db).find((x) => x.codigo === String(codigo ?? '').trim().toUpperCase());
   const valido =
@@ -59,7 +41,6 @@ export function promocaoValida(db, codigo, agora = Date.now()) {
 
 const semInfinito = (n) => (Number.isFinite(n) ? n : null);
 
-/** Mesmo formato de GET /planos do back-end (null = ilimitado). */
 export const planoPublico = (id) => {
   const p = PLANOS[id];
   return {
@@ -81,13 +62,11 @@ export const listarPlanos = () => ({
   planos: Object.keys(PLANOS).map(planoPublico),
 });
 
-/** Cria a assinatura de uma igreja que ainda não tem uma (bancos salvos antes desta versão). */
 export function assinaturaDe(db, idIgreja, agora = Date.now()) {
   db.assinaturas ??= [];
   let a = db.assinaturas.find((x) => x.idIgreja === idIgreja);
   if (!a) {
     const igreja = db.igrejas.find((i) => i.idIgreja === idIgreja);
-    // as igrejas do cenário de demonstração já são assinantes em dia
     a = {
       idAssinatura: db.assinaturas.length + 1,
       idIgreja,
@@ -177,7 +156,6 @@ export function avaliarAcesso(a, agora = Date.now()) {
   }
 }
 
-/** Mesmo formato do campo `assinatura` do login, de /auth/me e de /igrejas/atual. */
 export function resumoAcesso(a, agora = Date.now()) {
   const s = avaliarAcesso(a, agora);
   return {

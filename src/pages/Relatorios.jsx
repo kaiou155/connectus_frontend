@@ -96,7 +96,6 @@ function NovosMembros({ periodo, onExportar }) {
   const { dados, erro, carregando, recarregar } = useAsync(() => relatorioService.novosMembros(periodo), [periodo.de, periodo.ate]);
   if (carregando) return <Loading />;
   if (erro) return <ErrorState erro={erro} onRetry={recarregar} />;
-  // nenhum registro no período
   if (!dados.linhas.length) return <EmptyState title="Nenhum registro no período selecionado" />;
   onExportar.current = () =>
     gerarCsv(dados.linhas, [
@@ -255,7 +254,6 @@ const seisMesesAtras = () => {
   return dataLocalISO(d);
 };
 
-// Gerar relatório
 export default function Relatorios() {
   const toast = useToast();
   const [aba, setAba] = useState('GERAL');

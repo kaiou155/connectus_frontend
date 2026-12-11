@@ -1,10 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-/**
- * Executa uma função assíncrona (normalmente um service) e controla
- * carregando / erro / dados. `deps` dispara uma nova busca quando mudam.
- * `pollingMs` mantém os dados atualizados periodicamente (ocupação em tempo real).
- */
 export function useAsync(fn, deps = [], { pollingMs = 0, imediato = true } = {}) {
   const [dados, setDados] = useState(null);
   const [erro, setErro] = useState(null);
@@ -45,7 +40,6 @@ export function useAsync(fn, deps = [], { pollingMs = 0, imediato = true } = {})
   return { dados, setDados, erro, carregando, recarregar: executar };
 }
 
-/** Debounce simples para campos de busca. */
 export function useDebounce(valor, ms = 300) {
   const [v, setV] = useState(valor);
   useEffect(() => {

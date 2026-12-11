@@ -17,7 +17,6 @@ const vazio = {
   capacidadeMaxima: '15', cep: '', bairro: '', cidade: '', endereco: '', descricao: '',
 };
 
-/** Criar / editar célula. */
 function CelulaFormModal({ celula, aberto, onClose, onSalvo }) {
   const toast = useToast();
   const [f, setF] = useState(vazio);
@@ -113,7 +112,6 @@ function CelulaFormModal({ celula, aberto, onClose, onSalvo }) {
   );
 }
 
-// Consultar e gerenciar células
 export default function Celulas() {
   const { temPerfil } = useAuth();
   const toast = useToast();
@@ -130,7 +128,7 @@ export default function Celulas() {
 
   const [detalhes, setDetalhes] = useState(null);
   const [form, setForm] = useState({ aberto: false, celula: null });
-  const [status, setStatus] = useState(null); // { celula, mensagem }
+  const [status, setStatus] = useState(null);
 
   const alterarStatus = async (celula, confirmar = false) => {
     try {

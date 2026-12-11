@@ -3,10 +3,6 @@ import { storage } from '../utils/storage';
 
 const TOKEN_KEY = 'conectus.token';
 
-/**
- * O back-end devolve erros de objetos aninhados como "igreja.nomeIgreja".
- * Os formulários usam só o nome final do campo, então os dois formatos ficam disponíveis.
- */
 const normalizarCampos = (campos) => {
   if (!campos || typeof campos !== 'object') return campos;
   const saida = { ...campos };
@@ -17,7 +13,6 @@ const normalizarCampos = (campos) => {
   return saida;
 };
 
-/** Erro padronizado da API. `status` segue o HTTP; `campos` traz erros de validação por campo. */
 export class ApiError extends Error {
   constructor(message, { status = 0, codigo, campos } = {}) {
     super(message);
@@ -29,13 +24,11 @@ export class ApiError extends Error {
 }
 
 let onUnauthorized = () => {};
-/** Registrado pelo AuthContext: ao receber 401 a sessão é encerrada. */
 export const setUnauthorizedHandler = (fn) => {
   onUnauthorized = fn;
 };
 
 let onBloqueio = () => {};
-/** Registrado pelo AuthContext: ao receber 403 ASSINATURA_BLOQUEADA a situação da assinatura é relida. */
 export const setBloqueioHandler = (fn) => {
   onBloqueio = fn;
 };
@@ -70,15 +63,8 @@ async function getMock() {
   return mockHandler;
 }
 
-/**
- * Ponto único de saída para a API REST:
- * - injeta o token JWT no cabeçalho Authorization;
- * - converte respostas de erro em ApiError;
- * - em modo demonstração, desvia a chamada para o back-end simulado com o MESMO contrato.
- */
 async function request(method, path, { body, params, signal, chavePlataforma } = {}) {
   const url = `${path}${montarQuery(params)}`;
-  // O painel da plataforma não usa a sessão da igreja: autentica só pelo cabeçalho x-plataforma-key
   const token = chavePlataforma === undefined ? tokenStore.get() : null;
   const cabecalhosExtras = chavePlataforma === undefined ? {} : { 'x-plataforma-key': chavePlataforma };
 

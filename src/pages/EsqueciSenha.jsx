@@ -5,7 +5,6 @@ import { authService } from '../services/api';
 import { TextField } from '../components/ui';
 import { isEmail } from '../utils/validators';
 
-// Pedido de redefinição de senha: o back-end envia um link válido por 1 hora
 export default function EsqueciSenha() {
   const [email, setEmail] = useState('');
   const [erro, setErro] = useState('');

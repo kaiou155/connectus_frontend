@@ -1,10 +1,3 @@
-/**
- * Back-end simulado — implementa no navegador o MESMO contrato REST documentado em
- * docs/API_CONTRACT.md. Serve para demonstrar o front-end sem servidor e como
- * referência executável das regras de negócio que o back-end Node.js deve aplicar.
- *
- * Ative/desative com VITE_USE_MOCK no arquivo .env.
- */
 import { getDb, salvarDb, proximoId } from './db';
 import { calcularMatching, haversine } from './matching';
 import { geocodificar, normalizar } from './geo';
@@ -20,7 +13,6 @@ const agoraIso = () => new Date().toISOString();
 const hojeIso = () => new Date().toISOString().slice(0, 10);
 const esperar = (ms) => new Promise((r) => setTimeout(r, ms));
 
-// ---------------------------------------------------------------- respostas
 const ok = (body) => ({ status: 200, body });
 const created = (body) => ({ status: 201, body });
 const erro = (status, message, extra = {}) => ({ status, body: { message, ...extra } });
@@ -36,7 +28,6 @@ const falhar = (status, message, extra) => {
   throw new HttpErro(status, message, extra);
 };
 
-// ---------------------------------------------------------------- token JWT (simulado)
 const b64 = (obj) => btoa(JSON.stringify(obj)).replace(/=+$/, '').replace(/\+/g, '-').replace(/\//g, '_');
 const unb64 = (s) => JSON.parse(atob(s.replace(/-/g, '+').replace(/_/g, '/')));
 
@@ -45,7 +36,7 @@ function emitirToken(usuario) {
     sub: usuario.idUsuario,
     perfil: usuario.perfil,
     idIgreja: usuario.idIgreja,
-    exp: Math.floor(Date.now() / 1000) + 8 * 3600, // 8 horas
+    exp: Math.floor(Date.now() / 1000) + 8 * 3600,
   };
   return `${b64({ alg: 'HS256', typ: 'JWT' })}.${b64(payload)}.mock-assinatura`;
 }
@@ -62,7 +53,6 @@ function autenticar(db, token) {
   }
 }
 
-// ---------------------------------------------------------------- projeções (sem dados sensíveis)
 const celulaLiderada = (db, idUsuario) =>
   db.celulas.find((c) => c.idLider === idUsuario && c.ativa) ?? null;
 
@@ -114,7 +104,6 @@ const membroPublico = (db, m) => {
   };
 };
 
-// ---------------------------------------------------------------- regras de apoio
 const doTenant = (lista, usuario) => lista.filter((x) => x.idIgreja === usuario.idIgreja);
 
 function exigirPerfil(usuario, ...perfis) {
@@ -235,10 +224,7 @@ function dadosCelula(body) {
   };
 }
 
-// ---------------------------------------------------------------- rotas
 const rotas = [];
-// semBloqueio: a rota continua aceitando escrita mesmo com a assinatura bloqueada (é por ela que se regulariza)
-// plataforma: rota do painel interno — não usa a sessão da igreja, exige o cabeçalho x-plataforma-key
 const rota = (method, padrao, handler, { publica = false, semBloqueio = false, plataforma = false } = {}) => {
   const chaves = [];
   const regex = new RegExp(
@@ -252,7 +238,6 @@ const rota = (method, padrao, handler, { publica = false, semBloqueio = false, p
 
 const situacaoDaIgreja = (db, idIgreja) => resumoAcesso(assinaturaDe(db, idIgreja));
 
-// ---- Login
 rota('POST', '/auth/login', ({ db, body }) => {
   const email = String(body?.email ?? '').trim().toLowerCase();
   const u = db.usuarios.find((x) => x.email.toLowerCase() === email);
@@ -264,14 +249,12 @@ rota('POST', '/auth/login', ({ db, body }) => {
 rota('GET', '/auth/me', ({ db, usuario }) =>
   ok({ ...usuarioPublico(db, usuario), assinatura: situacaoDaIgreja(db, usuario.idIgreja) }));
 
-// ---- Senha
 const SENHA_MINIMA = 8;
 const exigirSenhaNova = (novaSenha) => {
   if (String(novaSenha ?? '').length < SENHA_MINIMA)
     falhar(400, 'Preencha os campos obrigatórios corretamente.', { campos: { novaSenha: 'Mínimo de 8 caracteres.' } });
 };
 
-// trocar a senha continua possível com a assinatura bloqueada
 rota('POST', '/auth/alterar-senha', ({ usuario, body }) => {
   if (usuario.senha !== body?.senhaAtual)
     falhar(400, 'Senha atual incorreta.', { campos: { senhaAtual: 'Senha atual incorreta.' } });
@@ -281,7 +264,6 @@ rota('POST', '/auth/alterar-senha', ({ usuario, body }) => {
   return ok({ mensagem: 'Senha alterada com sucesso.' });
 }, { semBloqueio: true });
 
-// Sem servidor de e-mail, o modo demonstração devolve o link para a tela poder exibi-lo.
 rota('POST', '/auth/esqueci-senha', ({ db, body }) => {
   const email = String(body?.email ?? '').trim().toLowerCase();
   const u = db.usuarios.find((x) => x.email.toLowerCase() === email && x.ativo);
@@ -305,8 +287,6 @@ rota('POST', '/auth/redefinir-senha', ({ db, body }) => {
   return ok({ mensagem: 'Senha redefinida. Entre com a nova senha.' });
 }, { publica: true });
 
-// ---- Igreja e multitenância
-/** Formato de GET /igrejas/atual: dados da igreja + uso, limites e situação da assinatura. */
 function montarIgreja(db, idIgreja) {
   const igreja = db.igrejas.find((i) => i.idIgreja === idIgreja);
   const a = assinaturaDe(db, idIgreja);
@@ -331,12 +311,10 @@ rota('PUT', '/igrejas/atual', ({ db, usuario, body }) => {
     cidade: body.cidade.trim(),
     estado: body.estado,
   });
-  // a troca de plano também é aceita aqui, com a mesma regra de POST /assinatura/plano
   if (body.plano && body.plano !== planoDaIgreja(db, usuario.idIgreja)) trocarPlano(db, usuario, body.plano);
   return ok(montarIgreja(db, usuario.idIgreja));
 });
 
-// Cadastro de uma nova igreja cliente (onboarding SaaS): cria o tenant e o primeiro administrador
 rota('POST', '/igrejas', ({ db, body }) => {
   const igrejaBody = body?.igreja ?? {};
   const admin = body?.administrador ?? {};
@@ -377,7 +355,6 @@ rota('POST', '/igrejas', ({ db, body }) => {
   });
 }, { publica: true });
 
-// ---- Planos e assinatura
 rota('GET', '/planos', () => ok(listarPlanos()), { publica: true });
 
 const assinanteMp = (a) => a.assinanteMp && ['ATIVA', 'ATRASADA'].includes(a.status);
@@ -395,7 +372,6 @@ function exigirUsoCabe(db, idIgreja, idPlano) {
   }
 }
 
-/** Formato de GET /assinatura do back-end. */
 function montarAssinatura(db, idIgreja) {
   const a = assinaturaDe(db, idIgreja);
   const acesso = resumoAcesso(a);
@@ -449,7 +425,6 @@ function trocarPlano(db, usuario, idPlanoNovo) {
   return `Downgrade para ${nome} agendado para o fim do período pago (${a.vencimento?.slice(0, 10) ?? 'próxima cobrança'}).`;
 }
 
-// rotas de cobrança: somente administrador, e nunca bloqueadas (é por elas que se regulariza)
 const opcoesCobranca = { semBloqueio: true };
 
 rota('GET', '/assinatura', ({ db, usuario }) => {
@@ -467,7 +442,6 @@ rota('GET', '/assinatura/cupom/:codigo', ({ db, params }) => {
   );
 }, { publica: true });
 
-// Checkout simulado: em vez do link do Mercado Pago, devolve a tela de retorno do próprio app
 rota('POST', '/assinatura/checkout', ({ db, usuario, body }) => {
   exigirPerfil(usuario, 'ADMINISTRADOR');
   const a = assinaturaDe(db, usuario.idIgreja);
@@ -490,7 +464,6 @@ rota('POST', '/assinatura/checkout', ({ db, usuario, body }) => {
   return ok({ initPoint: '/assinatura/retorno?simulado=1', idAssinaturaMp: `demo-${a.idAssinatura}`, plano: body.plano, valor, percDesconto: perc });
 }, opcoesCobranca);
 
-// Na volta do "pagamento", confirma o checkout pendente (no back-end real isto relê o Mercado Pago)
 rota('POST', '/assinatura/sincronizar', ({ db, usuario }) => {
   exigirPerfil(usuario, 'ADMINISTRADOR');
   const a = assinaturaDe(db, usuario.idIgreja);
@@ -509,7 +482,6 @@ rota('POST', '/assinatura/sincronizar', ({ db, usuario }) => {
       checkoutPendente: null,
     });
     a.faturas.push(faturaPaga(a));
-    // como no back-end: o uso do cupom só conta quando o pagamento é confirmado
     const promo = cupom && promocoesDe(db).find((p) => p.codigo === cupom.codigo);
     if (promo) promo.total_usos += 1;
   }
@@ -538,7 +510,6 @@ rota('POST', '/assinatura/cancelar', ({ db, usuario }) => {
   return ok({ ...montarAssinatura(db, usuario.idIgreja), mensagem: 'Assinatura cancelada. O acesso continua até o fim do período já pago.' });
 }, opcoesCobranca);
 
-// ---- Usuários
 rota('GET', '/usuarios', ({ db, usuario, query }) => {
   exigirPerfil(usuario, 'ADMINISTRADOR');
   let lista = doTenant(db.usuarios, usuario);
@@ -598,7 +569,6 @@ rota('PATCH', '/usuarios/:id/status', ({ db, usuario, body, params }) => {
   }
   const cel = celulaLiderada(db, alvo.idUsuario);
   if (cel && !body.confirmar) {
-    // exige confirmação explícita
     falhar(409, `${alvo.nome} é líder da célula "${cel.nomeCelula}". A célula ficará sem líder ativo. Deseja continuar?`, {
       codigo: 'CONFIRMACAO_NECESSARIA',
     });
@@ -617,7 +587,6 @@ rota('POST', '/usuarios/:id/redefinir-senha', ({ db, usuario, body, params }) =>
   return ok({ mensagem: `Nova senha temporária enviada para ${alvo.email}.` });
 });
 
-// ---- Líderes
 const liderDetalhado = (db, u) => {
   const cel = db.celulas.find((c) => c.idLider === u.idUsuario && c.ativa);
   return {
@@ -640,7 +609,6 @@ rota('GET', '/lideres/:id', ({ db, usuario, params }) => {
   return ok(liderDetalhado(db, u));
 });
 
-// ---- Células
 rota('GET', '/celulas', ({ db, usuario, query }) => {
   let lista = celulasDoTenant(db, usuario);
   const incluirInativas = query.incluirInativas === 'true' && usuario.perfil === 'ADMINISTRADOR';
@@ -717,7 +685,6 @@ rota('PATCH', '/celulas/:id/status', ({ db, usuario, body, params }) => {
   }
   const vinculados = db.membros.filter((m) => m.idCelulaAlocada === c.idCelula);
   if (vinculados.length && !body.confirmar) {
-    // desativar célula com membros ativos exige confirmação
     falhar(409, `A célula possui ${vinculados.length} membro(s) ativo(s). Eles ficarão sem alocação até serem redistribuídos.`, {
       codigo: 'CONFIRMACAO_NECESSARIA',
     });
@@ -731,7 +698,6 @@ rota('PATCH', '/celulas/:id/status', ({ db, usuario, body, params }) => {
   return ok({ ...celulaPublica(db, c), membrosRedistribuir: vinculados.length });
 });
 
-// ---- Membros
 rota('GET', '/membros', ({ db, usuario, query }) => {
   let lista = doTenant(db.membros, usuario);
   if (usuario.perfil === 'LIDER') {
@@ -821,7 +787,6 @@ rota('POST', '/membros/:id/desvincular', ({ db, usuario, body, params }) => {
   return registrarSaida(db, usuario, params.id, body?.motivo || 'Desvinculado pelo administrador', true);
 });
 
-// exclusão definitiva a pedido do titular (LGPD): apaga o membro e tudo que depende dele
 rota('DELETE', '/membros/:id', ({ db, usuario, params }) => {
   exigirPerfil(usuario, 'ADMINISTRADOR');
   const m = buscarNoTenant(db.membros, 'idMembro', params.id, usuario, 'Membro');
@@ -842,7 +807,6 @@ rota('DELETE', '/membros/:id', ({ db, usuario, params }) => {
   return ok({ mensagem: 'Dados do membro excluídos definitivamente.' });
 });
 
-// ---- Triagem
 rota('GET', '/triagem/pendentes', ({ db, usuario }) => {
   exigirPerfil(usuario, 'VOLUNTARIO', 'ADMINISTRADOR');
   const pendentes = doTenant(db.membros, usuario)
@@ -867,7 +831,6 @@ rota('POST', '/triagem/:id/matching', ({ db, usuario, params }) => {
   const m = buscarNoTenant(db.membros, 'idMembro', params.id, usuario, 'Membro');
   if (!['AGUARDANDO_TRIAGEM', 'LISTA_ESPERA'].includes(m.statusMembro))
     falhar(409, 'Este membro já foi triado.', { codigo: 'JA_TRIADO' });
-  // sugestões anteriores ainda abertas são descartadas
   db.logsTriagem
     .filter((l) => l.idMembro === m.idMembro && l.statusTriagem === 'SUGERIDA')
     .forEach((l) => Object.assign(l, { statusTriagem: 'REJEITADA', motivoRejeicao: 'Nova execução do matching', idRespDecisao: usuario.idUsuario }));
@@ -905,7 +868,6 @@ rota('POST', '/triagem/:id/alocacao', ({ db, usuario, body, params }) => {
   const cel = buscarNoTenant(db.celulas, 'idCelula', body?.idCelula, usuario, 'Célula');
   if (!cel.ativa) falhar(409, 'Esta célula está inativa.', { codigo: 'CELULA_INATIVA' });
   if (cel.capacidadeAtual >= cel.capacidadeMaxima) {
-    // bloqueio de alocação em célula lotada (verificado também no servidor)
     falhar(409, `A célula "${cel.nomeCelula}" atingiu a capacidade máxima. Escolha outra célula.`, { codigo: 'CELULA_LOTADA' });
   }
 
@@ -914,7 +876,6 @@ rota('POST', '/triagem/:id/alocacao', ({ db, usuario, body, params }) => {
   if (log) {
     Object.assign(log, { statusTriagem: 'APROVADA', idRespDecisao: usuario.idUsuario });
   } else {
-    // triagem manual: registra o log com o escore calculado para a célula escolhida
     const calc = calcularMatching(membroComDisp(db, m), [cel], { limite: 1 })[0];
     log = {
       idLog: proximoId(db, 'log'),
@@ -966,7 +927,6 @@ rota('GET', '/triagem/:id/logs', ({ db, usuario, params }) => {
   return ok(db.logsTriagem.filter((l) => l.idMembro === m.idMembro).sort((a, b) => b.dataHora.localeCompare(a.dataHora)));
 });
 
-// ---- Lista de espera
 function itemEspera(db, usuario, e) {
   const m = db.membros.find((x) => x.idMembro === e.idMembro);
   const [melhor] = matchingPara(db, m, usuario, 1);
@@ -1025,7 +985,6 @@ rota('POST', '/lista-espera/:id/tentativas', ({ db, usuario, params }) => {
   return ok(itemEspera(db, usuario, e));
 });
 
-// ---- Notificações de vaga aberta
 rota('GET', '/notificacoes', ({ db, usuario }) => {
   if (usuario.perfil === 'LIDER') return ok([]);
   const itens = db.listaEspera
@@ -1050,7 +1009,6 @@ rota('PATCH', '/notificacoes/:id', ({ db, params }) => {
   return ok({ id: params.id, lida: true });
 });
 
-// ---- Feedback
 rota('GET', '/feedbacks/acompanhamento', ({ db, usuario, query }) => {
   exigirPerfil(usuario, 'LIDER', 'ADMINISTRADOR');
   let idCelula = Number(query.idCelula);
@@ -1109,7 +1067,6 @@ rota('POST', '/feedbacks', ({ db, usuario, body }) => {
   return created(fb);
 });
 
-// ---- Relatórios
 const ultimosMeses = (n) => {
   const d = new Date();
   return Array.from({ length: n }, (_, i) => {
@@ -1222,7 +1179,6 @@ rota('GET', '/relatorios/distribuicao-geografica', ({ db, usuario, query }) => {
   return ok({ total: membros.length, linhas });
 });
 
-// ---- Busca global
 rota('GET', '/busca', ({ db, usuario, query }) => {
   const q = normalizar(query.q ?? '');
   if (q.length < 2) return ok({ membros: [], celulas: [], lideres: [] });
@@ -1244,7 +1200,6 @@ rota('GET', '/busca', ({ db, usuario, query }) => {
   });
 });
 
-// ---------------------------------------------------------------- painel interno da plataforma
 const CODIGO_CUPOM = /^[A-Za-z0-9_-]{3,30}$/;
 const dataValida = (v) => typeof v === 'string' && v.trim() !== '' && !Number.isNaN(new Date(v).getTime());
 const inteiroPositivo = (v) => Number.isInteger(v) && v >= 1;
@@ -1320,9 +1275,8 @@ rota('PATCH', '/plataforma/promocoes/:id', ({ db, body, params }) => {
   return ok(p);
 }, { plataforma: true });
 
-// ---------------------------------------------------------------- despachante
 export async function handleMockRequest({ method, url, body, token, headers = {} }) {
-  if (import.meta.env?.MODE !== 'test') await esperar(120 + Math.random() * 280); // simula latência de rede
+  if (import.meta.env?.MODE !== 'test') await esperar(120 + Math.random() * 280);
   const db = getDb();
   const [caminho, qs = ''] = url.split('?');
   const query = Object.fromEntries(new URLSearchParams(qs));
@@ -1340,7 +1294,6 @@ export async function handleMockRequest({ method, url, body, token, headers = {}
     const usuario = autenticar(db, token);
     if (!r.publica && !usuario) return erro(401, 'Sessão expirada. Entre novamente.');
 
-    // assinatura sem acesso => somente leitura: consultas continuam, escritas são recusadas
     if (usuario && !r.publica && !r.semBloqueio && method !== 'GET') {
       const s = avaliarAcesso(assinaturaDe(db, usuario.idIgreja));
       if (!s.liberado) {
@@ -1353,7 +1306,6 @@ export async function handleMockRequest({ method, url, body, token, headers = {}
     try {
       const res = r.handler({ db, usuario, body: body ?? {}, params, query });
       if (method !== 'GET' || caminho.startsWith('/triagem')) salvarDb();
-      // devolve cópias para que a UI nunca altere o "banco" por referência
       return { status: res.status, body: res.body === undefined ? null : structuredClone(res.body) };
     } catch (e) {
       if (e instanceof HttpErro) return erro(e.status, e.message, e.extra);

@@ -5,7 +5,6 @@ import { useToast } from '../context/ToastContext';
 import { TextField } from '../components/ui';
 import { validarNovaSenha } from '../utils/validators';
 
-// Destino do link enviado por e-mail: /redefinir-senha?token=...
 export default function RedefinirSenha() {
   const [params] = useSearchParams();
   const token = params.get('token') ?? '';
