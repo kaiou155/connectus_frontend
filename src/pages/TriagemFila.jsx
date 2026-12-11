@@ -9,11 +9,6 @@ import { Avatar, EmptyState, ErrorState, Loading, PageHeader, ScoreBadge, Segmen
 import { SCORE_MINIMO } from '../utils/constants';
 import { tempoRelativo } from '../utils/format';
 
-/**
- * Triagem em lote.
- * Automática: mostra a melhor sugestão do algoritmo para cada membro pendente.
- * Manual: o voluntário escolhe a célula; células lotadas aparecem bloqueadas.
- */
 export default function TriagemFila() {
   const navigate = useNavigate();
   const toast = useToast();
@@ -46,7 +41,7 @@ export default function TriagemFila() {
       toast.sucesso(`${membro.nomeCompleto} conectado(a) a ${r.celula.nomeCelula}.`);
       setEscolhas((e) => ({ ...e, [membro.idMembro]: '' }));
     } catch (e) {
-      toast.erro(e); // 409 CELULA_LOTADA: outra pessoa ocupou a última vaga
+      toast.erro(e);
     } finally {
       setProcessando(null);
       atualizarTudo();

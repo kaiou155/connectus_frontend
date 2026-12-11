@@ -6,10 +6,6 @@ import { useAuth } from '../context/AuthContext';
 import { ErrorState, Loading, PageHeader } from '../components/ui';
 import { formatarData } from '../utils/format';
 
-/**
- * Página para onde o Mercado Pago devolve o cliente depois do pagamento.
- * Relê a assinatura no back-end (que consulta o Mercado Pago), sem depender só do webhook.
- */
 export default function AssinaturaRetorno() {
   const { atualizarSessao } = useAuth();
   const [estado, setEstado] = useState({ carregando: true, assinatura: null, erro: null });

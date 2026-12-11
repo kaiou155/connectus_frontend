@@ -4,7 +4,6 @@ import { setBloqueioHandler, setUnauthorizedHandler, tokenStore } from '../servi
 
 const AuthContext = createContext(null);
 
-/** Lê o payload do JWT sem validar a assinatura (a validação é feita pelo back-end). */
 function tokenExpirado(token) {
   try {
     const payload = JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
@@ -25,7 +24,6 @@ export function AuthProvider({ children }) {
 
   useEffect(() => {
     setUnauthorizedHandler(logout);
-    // a assinatura pode ter vencido com a sessão aberta: relê para a faixa de aviso aparecer
     setBloqueioHandler(() => {
       authService.me().then(setUsuario).catch(() => {});
     });
@@ -42,7 +40,6 @@ export function AuthProvider({ children }) {
       .finally(() => setCarregando(false));
   }, [logout]);
 
-  // O login devolve a situação da assinatura separada do usuário; /auth/me já devolve junto.
   const login = useCallback(async (email, senha) => {
     const { token, usuario: u, assinatura } = await authService.login(email, senha);
     const completo = assinatura !== undefined ? { ...u, assinatura } : u;
@@ -51,13 +48,11 @@ export function AuthProvider({ children }) {
     return completo;
   }, []);
 
-  /** Usado após o cadastro de uma nova igreja, que já devolve o token do administrador. */
   const iniciarSessao = useCallback((token, u) => {
     tokenStore.set(token);
     setUsuario(u);
   }, []);
 
-  /** Relê o usuário e a assinatura (após pagar, trocar de plano ou trocar a senha). */
   const atualizarSessao = useCallback(async () => {
     const u = await authService.me();
     setUsuario(u);

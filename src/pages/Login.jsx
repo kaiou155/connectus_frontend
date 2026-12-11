@@ -13,7 +13,6 @@ const CONTAS_DEMO = [
   { email: 'isaac@conectus.app', papel: 'Admin (outra igreja)', nome: 'Isaac Montanari · Ribeirão Preto' },
 ];
 
-// Login
 export default function Login() {
   const { login, usuario } = useAuth();
   const navigate = useNavigate();
@@ -39,7 +38,6 @@ export default function Login() {
       await login(em, se);
       navigate(location.state?.de?.pathname ?? '/', { replace: true });
     } catch (err) {
-      // credenciais inválidas: mostra a mensagem e volta ao formulário
       setErro(err.message);
       setEnviando(false);
     }

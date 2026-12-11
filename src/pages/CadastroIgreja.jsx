@@ -9,7 +9,6 @@ import { PLANOS, UFS } from '../utils/constants';
 import { formatarNumero } from '../utils/format';
 import { isEmail, temErros, validarIgreja } from '../utils/validators';
 
-// Se GET /planos falhar, a tela continua usando os valores padrão
 const PLANOS_PADRAO = Object.entries(PLANOS).map(([idPlano, p]) => ({
   idPlano,
   nome: p.label,
@@ -23,7 +22,6 @@ const vazio = {
   nome: '', email: '', senha: '',
 };
 
-// Onboarding SaaS: cria a igreja e o primeiro administrador
 export default function CadastroIgreja() {
   const navigate = useNavigate();
   const { iniciarSessao } = useAuth();
@@ -51,7 +49,6 @@ export default function CadastroIgreja() {
         igreja: { nomeIgreja: f.nomeIgreja, denominacao: f.denominacao, cidade: f.cidade, estado: f.estado, plano: f.plano },
         administrador: { nome: f.nome, email: f.email, senha: f.senha },
       });
-      // a assinatura em teste grátis já começa no cadastro; o pagamento pode ser feito depois
       iniciarSessao(r.token, { ...r.usuario, assinatura: r.usuario.assinatura ?? r.igreja?.assinatura ?? null });
       navigate('/assinatura', { replace: true, state: { boasVindas: true } });
     } catch (err) {

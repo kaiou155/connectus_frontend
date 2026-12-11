@@ -3,10 +3,6 @@ import { ShieldAlert } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { EmptyState, Loading } from '../components/ui';
 
-/**
- * Exige usuário autenticado.
- * Quem ainda está com senha temporária só acessa a tela de troca de senha.
- */
 export function ProtectedRoute() {
   const { usuario, carregando } = useAuth();
   const location = useLocation();
@@ -18,7 +14,6 @@ export function ProtectedRoute() {
   return <Outlet />;
 }
 
-/** Restringe a rota a perfis de acesso específicos. */
 export function RoleRoute({ perfis }) {
   const { temPerfil } = useAuth();
   if (!temPerfil(...perfis)) {

@@ -1,8 +1,3 @@
-/**
- * Geocodificação simplificada para o modo demonstração.
- * No sistema real, o back-end obtém latitude/longitude a partir do CEP
- * (ex.: API de geocodificação) e grava em membro.latitude / membro.longitude.
- */
 const BAIRROS = {
   'sao paulo': {
     _centro: [-23.5505, -46.6333],
@@ -70,7 +65,6 @@ export function geocodificar(bairro, cidade = 'São Paulo') {
   const tabela = BAIRROS[normalizar(cidade)] ?? BAIRROS['sao paulo'];
   const ponto = tabela[normalizar(bairro)];
   if (ponto) return { latitude: ponto[0], longitude: ponto[1] };
-  // bairro desconhecido: centro da cidade com um deslocamento determinístico (~até 6 km)
   const h = hash(normalizar(bairro));
   const [lat, lng] = tabela._centro;
   return {

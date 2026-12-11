@@ -75,10 +75,6 @@ export const percentual = (parte, total) =>
 export const formatarNumero = (n) =>
   Number.isFinite(n) ? n.toLocaleString('pt-BR') : '∞';
 
-/**
- * Troca texto vazio por null nos campos opcionais antes de enviar à API.
- * O back-end valida e-mail, datas e ids quando o campo vem preenchido; null significa "não informado".
- */
 export const vazioParaNulo = (dados, campos) => {
   const copia = { ...dados };
   campos.forEach((c) => {

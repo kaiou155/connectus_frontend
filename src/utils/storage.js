@@ -1,7 +1,3 @@
-/**
- * Acesso seguro ao localStorage: alguns navegadores (aba anônima, bloqueio de
- * cookies, iframes) lançam exceção ao acessá-lo. Nesses casos usamos memória.
- */
 const memoria = new Map();
 
 export const storage = {

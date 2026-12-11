@@ -7,11 +7,6 @@ import { useToast } from '../context/ToastContext';
 import { TextField } from '../components/ui';
 import { validarNovaSenha } from '../utils/validators';
 
-/**
- * Troca de senha do usuário logado.
- * Quem entrou com uma senha temporária (criada pelo administrador) é trazido para cá
- * e só acessa o sistema depois de definir a própria senha.
- */
 export default function AlterarSenha() {
   const { usuario, atualizarSessao, logout } = useAuth();
   const navigate = useNavigate();

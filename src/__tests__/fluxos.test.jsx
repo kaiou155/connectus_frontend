@@ -1,9 +1,4 @@
-/**
- * @vitest-environment jsdom
- *
- * Testes de integração do front-end em modo demonstração: renderizam a aplicação
- * completa e percorrem os principais casos de uso como um usuário faria.
- */
+// @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import App from '../App';
@@ -87,7 +82,6 @@ describe('senha', () => {
     await entrarComCredenciais('voluntario@conectus.app', 'Temp12345');
     expect(await screen.findByRole('heading', { name: 'Defina sua senha' })).toBeTruthy();
 
-    // enquanto não trocar, qualquer página leva de volta à troca de senha
     fireEvent.change(screen.getByLabelText('Senha temporária'), { target: { value: 'Temp12345' } });
     fireEvent.change(screen.getByLabelText('Nova senha'), { target: { value: 'minhaSenha99' } });
     fireEvent.change(screen.getByLabelText('Repita a nova senha'), { target: { value: 'minhaSenha99' } });
@@ -127,7 +121,6 @@ describe('assinatura', () => {
     fireEvent.click(await screen.findByRole('button', { name: /Simular fim do teste grátis/ }));
     expect(await screen.findByText(/modo somente leitura: é possível consultar/)).toBeTruthy();
 
-    // consultar continua funcionando; cadastrar é recusado pelo servidor
     navegar('Usuários');
     expect(await screen.findByText('voluntario@conectus.app')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: /Novo usuário/ }));
@@ -163,7 +156,6 @@ describe('Voluntário — cadastro e triagem', () => {
     fireEvent.change(screen.getByLabelText('Cidade'), { target: { value: 'São Paulo' } });
     fireEvent.change(screen.getByLabelText('Dia'), { target: { value: 'QUA' } });
 
-    // sem a autorização do visitante o cadastro não é enviado
     fireEvent.click(screen.getByRole('button', { name: 'Cadastrar e triar' }));
     expect(await screen.findByText('Confirme a autorização do visitante para continuar.')).toBeTruthy();
     fireEvent.click(screen.getByRole('checkbox', { name: /autorizou a igreja/ }));
@@ -289,7 +281,6 @@ describe('painel da plataforma', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Usar a chave de demonstração' }));
     expect(await screen.findByText('Igreja Batista Nova Vida')).toBeTruthy();
     expect(screen.getByText('Comunidade Ribeirão')).toBeTruthy();
-    // não depende de login de igreja: nenhum menu do sistema aparece
     expect(screen.queryByRole('link', { name: 'Usuários' })).toBeNull();
   });
 
@@ -313,11 +304,9 @@ describe('painel da plataforma', () => {
     expect(await screen.findByText('NATAL25')).toBeTruthy();
     expect(screen.getByText('0 / 10')).toBeTruthy();
 
-    // o cupom criado no painel passa a valer no pagamento das igrejas
     const { assinaturaService } = await import('../services/api');
     expect((await assinaturaService.validarCupom('NATAL25')).percDesconto).toBe(25);
 
-    // código repetido é recusado
     fireEvent.click(screen.getByRole('button', { name: /Novo cupom/ }));
     dialogo = await screen.findByRole('dialog');
     fireEvent.change(within(dialogo).getByLabelText('Código'), { target: { value: 'NATAL25' } });
@@ -337,7 +326,6 @@ describe('painel da plataforma', () => {
     const { assinaturaService, plataformaService } = await import('../services/api');
     await entrarComo('Julia Antonieli');
     const { CHAVE_PLATAFORMA_DEMO } = await import('../utils/constants');
-    // a igreja de demonstração já é assinante; cancela e assina de novo com cupom
     await assinaturaService.cancelar().catch(() => {});
     const antes = (await plataformaService.promocoes(CHAVE_PLATAFORMA_DEMO)).find((p) => p.codigo === 'BEMVINDO').total_usos;
     await assinaturaService.checkout({ plano: 'INTERMEDIARIO', cupom: 'BEMVINDO' });

@@ -9,7 +9,6 @@ import { LinkMembro, SaidaMembroModal } from '../components/domain';
 import { PERFIS, STATUS_MEMBRO } from '../utils/constants';
 import { formatarData } from '../utils/format';
 
-// Consultar e gerenciar membros · filtros cruzados
 export default function Membros() {
   const { usuario, temPerfil } = useAuth();
   const admin = temPerfil(PERFIS.ADMINISTRADOR);
@@ -54,7 +53,6 @@ export default function Membros() {
       {membros.carregando && !membros.dados && <Loading />}
       {membros.erro && <ErrorState erro={membros.erro} onRetry={membros.recarregar} />}
       {membros.dados && lista.length === 0 && (
-        // nenhum membro encontrado
         <EmptyState title="Nenhum membro encontrado">Ajuste os filtros aplicados.</EmptyState>
       )}
 

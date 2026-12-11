@@ -1,28 +1,17 @@
-/**
- * Algoritmo de matching — versão de referência usada pelo modo demonstração.
- *
- * O cálculo oficial roda no back-end Node.js. Este módulo replica a mesma lógica
- * para que o front-end possa ser demonstrado sem servidor e para servir de especificação
- * executável: mantenha PESOS e as funções de pontuação iguais às do back-end.
- *
- * Escore = Σ (peso_i × pontuação_i), com pontuação_i ∈ [0, 1], convertido para 0–100.
- */
 import { calcularIdade } from '../../utils/format';
 
 export const PESOS = {
-  distancia: 0.4, // proximidade geográfica (Haversine)
-  idade: 0.25, // faixa etária predominante da célula
-  disponibilidade: 0.2, // dia/horário do encontro × disponibilidade declarada
-  perfil: 0.15, // perfil do grupo × gênero, estado civil e interesse
+  distancia: 0.4,
+  idade: 0.25,
+  disponibilidade: 0.2,
+  perfil: 0.15,
 };
 
-/** Distância máxima (km) a partir da qual a proximidade não pontua. */
 export const RAIO_MAXIMO_KM = 12;
 
 const RAIO_TERRA_KM = 6371;
 const rad = (g) => (g * Math.PI) / 180;
 
-/** Fórmula de Haversine — distância em km entre dois pontos (lat/lng em graus). */
 export function haversine(lat1, lng1, lat2, lng2) {
   const dLat = rad(lat2 - lat1);
   const dLng = rad(lng2 - lng1);
@@ -51,7 +40,7 @@ export function pontuarIdade(idade, faixa) {
 }
 
 export function pontuarDisponibilidade(disponibilidades = [], diaSemana, horario) {
-  if (!disponibilidades.length) return 0.5; // não informou: neutro
+  if (!disponibilidades.length) return 0.5;
   const mesmoDia = disponibilidades.filter((d) => d.diaSemana === diaSemana);
   if (!mesmoDia.length) return 0;
   const cabe = mesmoDia.some(
@@ -61,7 +50,6 @@ export function pontuarDisponibilidade(disponibilidades = [], diaSemana, horario
   return cabe ? 1 : 0.5;
 }
 
-/** Retorna null quando o perfil é incompatível de forma eliminatória (ex.: célula feminina). */
 export function pontuarPerfil(membro, idade, perfilGrupo) {
   const interesse = membro.perfilInteresse === perfilGrupo ? 1 : null;
   switch (perfilGrupo) {
@@ -84,11 +72,6 @@ export function pontuarPerfil(membro, idade, perfilGrupo) {
   }
 }
 
-/**
- * Calcula o escore de um membro para cada célula elegível e devolve as mais compatíveis.
- * Regras eliminatórias: célula inativa, sem vagas ou perfil incompatível.
- * Desempate: mais vagas livres, depois menor distância.
- */
 export function calcularMatching(membro, celulas, { limite = 3, hoje = new Date() } = {}) {
   const idade = calcularIdade(membro.dataNascimento, hoje);
   const resultados = [];

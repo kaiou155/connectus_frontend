@@ -24,7 +24,6 @@ function AtalhoCard({ to, icon: Icon, titulo, texto, selo }) {
   );
 }
 
-// Tela inicial
 export default function Home() {
   const { usuario, temPerfil } = useAuth();
   const { dados } = useAsync(() => relatorioService.resumo(), []);

@@ -10,7 +10,6 @@ import { Badge, ConfirmDialog, ErrorState, Loading, PageHeader, SelectField, Tex
 import { PLANOS, STATUS_ASSINATURA, UFS } from '../utils/constants';
 import { temErros, validarIgreja } from '../utils/validators';
 
-// Dados da igreja · atalho para a assinatura
 export default function Configuracoes() {
   const toast = useToast();
   const location = useLocation();
@@ -51,7 +50,6 @@ export default function Configuracoes() {
     window.location.reload();
   };
 
-  // Só no modo demonstração: encerra a assinatura para mostrar o modo somente leitura na apresentação
   const simularExpiracao = async () => {
     const { getDb, salvarDb } = await import('../services/mock/db');
     const { assinaturaDe } = await import('../services/mock/assinatura');

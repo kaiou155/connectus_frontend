@@ -11,13 +11,6 @@ import {
 import { CHAVE_PLATAFORMA_DEMO, PLANOS, STATUS_ASSINATURA } from '../utils/constants';
 import { formatarData, formatarNumero } from '../utils/format';
 
-/*
- * Painel interno da plataforma (RN18, seção 5.2 do TCC): usado pela equipe do Conectus,
- * separado do ambiente das igrejas. Não usa login de igreja: as rotas /plataforma do back-end
- * exigem o cabeçalho x-plataforma-key com o valor de PLATAFORMA_ADMIN_KEY.
- */
-
-// A chave fica só nesta aba do navegador (sessionStorage) e some ao fechá-la.
 const CHAVE_SESSAO = 'conectus.plataforma.chave';
 const chaveSalva = {
   get: () => {
@@ -31,14 +24,12 @@ const chaveSalva = {
     try {
       window.sessionStorage.setItem(CHAVE_SESSAO, v);
     } catch {
-      /* sem sessionStorage: a chave vale até recarregar a página */
     }
   },
   clear: () => {
     try {
       window.sessionStorage.removeItem(CHAVE_SESSAO);
     } catch {
-      /* nada a limpar */
     }
   },
 };
@@ -48,19 +39,15 @@ const mensagemDeErro = (e) => {
   return e?.message ?? 'Não foi possível conectar.';
 };
 
-// ------------------------------------------------------------------ datas dos cupons
 const doisDigitos = (n) => String(n).padStart(2, '0');
-/** ISO → "aaaa-mm-dd" no fuso do navegador, para o <input type="date">. */
 const paraCampoData = (iso) => {
   const d = new Date(iso);
   return Number.isNaN(d.getTime()) ? '' : `${d.getFullYear()}-${doisDigitos(d.getMonth() + 1)}-${doisDigitos(d.getDate())}`;
 };
 const hojeCampo = () => paraCampoData(new Date().toISOString());
-/** O cupom vale do início do primeiro dia até o fim do último, no horário local. */
 const inicioDoDia = (campo) => new Date(`${campo}T00:00:00`).toISOString();
 const fimDoDia = (campo) => new Date(`${campo}T23:59:59`).toISOString();
 
-/** Mesma regra de validarCupom do back-end. */
 export function situacaoCupom(p, agora = Date.now()) {
   if (!p.ativo) return { label: 'Desativado', tom: 'neutral' };
   if (new Date(p.dtainicio).getTime() > agora) return { label: 'Agendado', tom: 'info' };
@@ -69,7 +56,6 @@ export function situacaoCupom(p, agora = Date.now()) {
   return { label: 'Válido', tom: 'success' };
 }
 
-// ------------------------------------------------------------------ entrada
 function EntradaPlataforma({ aviso, onEntrar }) {
   const [chave, setChave] = useState('');
   const [erro, setErro] = useState('');
@@ -84,7 +70,6 @@ function EntradaPlataforma({ aviso, onEntrar }) {
     setErro('');
     setEnviando(true);
     try {
-      // valida a chave com uma consulta real antes de abrir o painel
       await plataformaService.igrejas(valor.trim());
       onEntrar(valor.trim());
     } catch (err) {
@@ -137,7 +122,6 @@ function EntradaPlataforma({ aviso, onEntrar }) {
   );
 }
 
-// ------------------------------------------------------------------ igrejas
 function textoSituacao(a) {
   if (!a) return 'Sem assinatura';
   if (!a.liberado) return 'Somente leitura';
@@ -269,7 +253,6 @@ function AbaIgrejas({ chave, onChaveInvalida }) {
   );
 }
 
-// ------------------------------------------------------------------ cupons
 const VAZIO = { codigo: '', descricao: '', percDesconto: '', dtainicio: '', dtaexpiracao: '', maxUsos: '' };
 
 function validarNovoCupom(f) {
@@ -562,7 +545,6 @@ function AbaCupons({ chave, onChaveInvalida }) {
   );
 }
 
-// ------------------------------------------------------------------ painel
 export default function Plataforma() {
   const [chave, setChave] = useState(() => chaveSalva.get());
   const [aviso, setAviso] = useState('');

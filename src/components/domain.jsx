@@ -8,12 +8,10 @@ import { Badge, ErrorState, InfoTile, Loading, Modal, OccupancyBar, TextAreaFiel
 import { diaLabel, perfilGrupoLabel } from '../utils/constants';
 import { formatarHorario } from '../utils/format';
 
-/** "Quartas 20h", "Terças 19h30"… */
 export const encontroTexto = (c) => `${diaLabel(c.diaSemana)}s ${formatarHorario(c.horario)}`;
 
 const linkWhatsApp = (telefone = '') => `https://wa.me/55${telefone.replace(/\D/g, '')}`;
 
-/** Card de célula — ocupação em tempo real e bloqueio quando lotada. */
 export function CelulaCard({ celula, onDetalhes, acao }) {
   return (
     <article className="card" style={{ opacity: celula.ativa === false ? 0.6 : 1 }}>
@@ -45,7 +43,6 @@ export function CelulaCard({ celula, onDetalhes, acao }) {
   );
 }
 
-/** Detalhes da célula: permite inspecionar antes de alocar. */
 export function CelulaDetalhesModal({ idCelula, onClose, onEditar, acaoExtra }) {
   const { dados: c, erro, carregando, recarregar } = useAsync(
     () => (idCelula ? celulaService.obter(idCelula) : Promise.resolve(null)),
@@ -120,7 +117,6 @@ export function CelulaDetalhesModal({ idCelula, onClose, onEditar, acaoExtra }) 
   );
 }
 
-/** Registrar saída de membro. */
 export function SaidaMembroModal({ membro, onClose, onConcluido, admin }) {
   const toast = useToast();
   const [motivo, setMotivo] = useState('');

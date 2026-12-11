@@ -83,7 +83,6 @@ function UsuarioFormModal({ aberto, usuario, onClose, onSalvo }) {
   );
 }
 
-/** Gera uma nova senha temporária para o usuário; ele precisa trocá-la no próximo acesso. */
 function RedefinirSenhaModal({ usuario, onClose }) {
   const toast = useToast();
   const [senha, setSenha] = useState('');
@@ -136,7 +135,6 @@ function RedefinirSenhaModal({ usuario, onClose }) {
   );
 }
 
-// Gerenciar usuários
 export default function Usuarios() {
   const { usuario: eu } = useAuth();
   const toast = useToast();
@@ -154,7 +152,6 @@ export default function Usuarios() {
       setConfirmacao(null);
       recarregar({ silencioso: true });
     } catch (e) {
-      // líder de célula ativa exige confirmação
       if (e.codigo === 'CONFIRMACAO_NECESSARIA') setConfirmacao({ usuario: u, mensagem: e.message });
       else toast.erro(e);
     }
