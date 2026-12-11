@@ -92,3 +92,8 @@ export const mesCurto = (yyyyMm) => {
   const nome = new Date(y, m - 1, 1).toLocaleDateString('pt-BR', { month: 'short' });
   return nome.replace('.', '').replace(/^./, (c) => c.toUpperCase());
 };
+
+export function dataLocalISO(d = new Date()) {
+  const p = (n) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+}
