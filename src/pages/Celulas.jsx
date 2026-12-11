@@ -95,7 +95,7 @@ function CelulaFormModal({ celula, aberto, onClose, onSalvo }) {
       }
     >
       <div className="form-grid" style={{ marginTop: 16 }}>
-        <TextField className="span-2" label="Nome da célula" value={f.nomeCelula} onChange={set('nomeCelula')} error={erros.nomeCelula} placeholder="Vila Mariana - Jovens" />
+        <TextField className="span-2" label="Nome da célula" value={f.nomeCelula} onChange={set('nomeCelula')} error={erros.nomeCelula} placeholder="Ribeirânia - Jovens" />
         <SelectField className="span-2" label="Líder responsável" value={f.idLider} onChange={set('idLider')} options={opcoesLider} placeholder={lideres.carregando ? 'Carregando…' : 'Selecione'} error={erros.idLider} hint="Cadastre líderes em Usuários" />
         <SelectField label="Dia da reunião" value={f.diaSemana} onChange={set('diaSemana')} options={DIAS_SEMANA} placeholder="Selecione" error={erros.diaSemana} />
         <TextField label="Horário" type="time" value={f.horario} onChange={set('horario')} error={erros.horario} />
@@ -105,7 +105,7 @@ function CelulaFormModal({ celula, aberto, onClose, onSalvo }) {
         <TextField label="Idade máxima" type="number" min={0} max={120} value={f.faixaEtariaMax} onChange={set('faixaEtariaMax')} />
         <TextField label="CEP" value={f.cep} onChange={set('cep', formatarCep)} onBlur={preencherCep} error={erros.cep} placeholder="00000-000" />
         <TextField label="Bairro" value={f.bairro} onChange={set('bairro')} error={erros.bairro} />
-        <TextField label="Cidade" value={f.cidade} onChange={set('cidade')} placeholder="São Paulo" />
+        <TextField label="Cidade" value={f.cidade} onChange={set('cidade')} placeholder="Ribeirão Preto" />
         <TextField label="Endereço" value={f.endereco} onChange={set('endereco')} placeholder="Rua, número" />
         <TextAreaField className="span-2" label="Descrição" value={f.descricao} onChange={set('descricao')} placeholder="Como são os encontros?" />
       </div>
