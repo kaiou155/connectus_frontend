@@ -8,7 +8,8 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "test": "vitest run"
+    "test": "vitest run",
+    "test:integracao": "vitest run --mode integracao src/__tests__/integracao-api.test.jsx"
   },
   "dependencies": {
     "lucide-react": "^0.460.0",

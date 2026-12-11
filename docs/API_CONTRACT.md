@@ -206,8 +206,9 @@ ocupação em tempo real (RF03). Para atualização instantânea, o back-end pod
 | POST | `/membros/:id/desvincular` | ADMIN | `{ "motivo": "…" }` — equivale à saída com `reencaminhar: true` |
 | DELETE | `/membros/:id` | ADMIN | Exclusão definitiva a pedido do titular (LGPD). Devolve a vaga da célula. `{ "mensagem": "…" }` |
 
-Campos opcionais não preenchidos (`email`, `indicadoPor`) são enviados como `null`. No cadastro, o front exige
-`consentimentoLgpd: true` (o visitante autorizou o uso dos dados).
+Campos opcionais não preenchidos (`email`, `indicadoPor`) são enviados como `null`. No cadastro, o front exige a caixa
+de consentimento e envia `consentimentoLgpd: true` (o visitante autorizou o uso dos dados); a API recusa o cadastro
+sem ele (400, `campos.consentimentoLgpd`).
 
 ---
 
