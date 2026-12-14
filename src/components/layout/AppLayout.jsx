@@ -11,6 +11,7 @@ import { Avatar } from '../ui';
 import AssinaturaAviso from '../AssinaturaAviso';
 import { PERFIL_LABEL, PERFIS } from '../../utils/constants';
 import { primeiroNome } from '../../utils/format';
+import { LogoMarca } from '../Marca';
 
 const { ADMINISTRADOR, LIDER, VOLUNTARIO } = PERFIS;
 
@@ -154,7 +155,7 @@ export default function AppLayout() {
       <header className="app-header">
         <div className="app-header__inner">
           <Link to="/" className="brand" aria-label="Conectus — início">
-            <span className="brand__mark">C</span>
+            <LogoMarca />
             <span>
               <span className="brand__name">CONECTUS</span>
               <span className="brand__tagline">Unindo vidas em Cristo</span>

@@ -6,6 +6,7 @@ import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { TextField } from '../components/ui';
 import { validarNovaSenha } from '../utils/validators';
+import { AuthLogo } from '../components/Marca';
 
 export default function AlterarSenha() {
   const { usuario, atualizarSessao, logout } = useAuth();
@@ -41,6 +42,7 @@ export default function AlterarSenha() {
   return (
     <div className="auth-page">
       <div className="card auth-card">
+        <AuthLogo />
         <div className="eyebrow">Minha conta</div>
         <h1 className="page-title">{obrigatoria ? 'Defina sua senha' : 'Alterar senha'}</h1>
         {obrigatoria && (

@@ -4,6 +4,7 @@ import { MailCheck } from 'lucide-react';
 import { authService } from '../services/api';
 import { TextField } from '../components/ui';
 import { isEmail } from '../utils/validators';
+import { AuthLogo } from '../components/Marca';
 
 export default function EsqueciSenha() {
   const [email, setEmail] = useState('');
@@ -31,6 +32,7 @@ export default function EsqueciSenha() {
   return (
     <div className="auth-page">
       <div className="card auth-card">
+        <AuthLogo />
         <div className="eyebrow">Acesso</div>
         <h1 className="page-title">Esqueci minha senha</h1>
 

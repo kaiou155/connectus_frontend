@@ -4,6 +4,7 @@ import { authService } from '../services/api';
 import { useToast } from '../context/ToastContext';
 import { TextField } from '../components/ui';
 import { validarNovaSenha } from '../utils/validators';
+import { AuthLogo } from '../components/Marca';
 
 export default function RedefinirSenha() {
   const [params] = useSearchParams();
@@ -38,6 +39,7 @@ export default function RedefinirSenha() {
   return (
     <div className="auth-page">
       <div className="card auth-card">
+        <AuthLogo />
         <div className="eyebrow">Acesso</div>
         <h1 className="page-title">Criar nova senha</h1>
 

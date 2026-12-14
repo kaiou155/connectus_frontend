@@ -8,6 +8,7 @@ import { SelectField, TextField } from '../components/ui';
 import { PLANOS, UFS } from '../utils/constants';
 import { formatarNumero } from '../utils/format';
 import { isEmail, temErros, validarIgreja } from '../utils/validators';
+import { AuthLogo } from '../components/Marca';
 
 const PLANOS_PADRAO = Object.entries(PLANOS).map(([idPlano, p]) => ({
   idPlano,
@@ -61,6 +62,7 @@ export default function CadastroIgreja() {
   return (
     <div className="auth-page">
       <div className="card auth-card" style={{ width: 'min(720px, 100%)' }}>
+        <AuthLogo />
         <div className="eyebrow">Nova igreja</div>
         <h1 className="page-title">Cadastrar igreja</h1>
         <p className="page-subtitle">Os dados de cada igreja ficam isolados das demais.</p>

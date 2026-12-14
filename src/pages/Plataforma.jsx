@@ -10,6 +10,7 @@ import {
 } from '../components/ui';
 import { CHAVE_PLATAFORMA_DEMO, PLANOS, STATUS_ASSINATURA } from '../utils/constants';
 import { formatarData, formatarNumero } from '../utils/format';
+import { AuthLogo, LogoMarca } from '../components/Marca';
 
 const CHAVE_SESSAO = 'conectus.plataforma.chave';
 const chaveSalva = {
@@ -81,6 +82,7 @@ function EntradaPlataforma({ aviso, onEntrar }) {
   return (
     <div className="auth-page">
       <div className="card auth-card">
+        <AuthLogo />
         <div className="eyebrow">Equipe Conectus</div>
         <h1 className="page-title">Painel da plataforma</h1>
         <p className="page-subtitle">Área interna para acompanhar as igrejas e cadastrar cupons de desconto.</p>
@@ -569,7 +571,7 @@ export default function Plataforma() {
       <header className="app-header">
         <div className="app-header__inner">
           <span className="brand" aria-label="Conectus — painel da plataforma">
-            <span className="brand__mark">C</span>
+            <LogoMarca />
             <span>
               <span className="brand__name">CONECTUS</span>
               <span className="brand__tagline">Painel da plataforma</span>

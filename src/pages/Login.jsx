@@ -5,6 +5,7 @@ import { useAuth } from '../context/AuthContext';
 import { config } from '../services/config';
 import { TextField } from '../components/ui';
 import { isEmail } from '../utils/validators';
+import { AuthLogo } from '../components/Marca';
 
 const CONTAS_DEMO = [
   { email: 'voluntario@conectus.app', papel: 'Voluntária', nome: 'Carolina Magalhães' },
@@ -46,6 +47,7 @@ export default function Login() {
   return (
     <div className="auth-page">
       <div className="card auth-card">
+        <AuthLogo />
         <div className="eyebrow">Acesso</div>
         <h1 className="page-title">Entrar</h1>
         <p className="page-subtitle">Use suas credenciais do Conectus.</p>
