@@ -43,6 +43,13 @@ export default function MembroDetalhe() {
       </EmptyState>
     );
   }
+  if (erro?.status === 403) {
+    return (
+      <EmptyState title="Acesso restrito" action={<Link className="btn" to="/membros">Voltar aos membros</Link>}>
+        {erro.message}
+      </EmptyState>
+    );
+  }
   if (erro) return <ErrorState erro={erro} onRetry={recarregar} />;
 
   const admin = temPerfil(PERFIS.ADMINISTRADOR);

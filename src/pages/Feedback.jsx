@@ -36,6 +36,7 @@ function FeedbackCompletoModal({ item, onClose, onSalvo }) {
   const salvar = async () => {
     if (!f.statusAdaptacao || !f.notaIntegracao) {
       setErro('Informe o status de adaptação e a nota de integração.');
+      requestAnimationFrame(() => document.getElementById('erro-feedback')?.scrollIntoView({ behavior: 'smooth', block: 'center' }));
       return;
     }
     setEnviando(true);
@@ -56,6 +57,7 @@ function FeedbackCompletoModal({ item, onClose, onSalvo }) {
       onClose();
     } catch (e) {
       setErro(e.message);
+      requestAnimationFrame(() => document.getElementById('erro-feedback')?.scrollIntoView({ behavior: 'smooth', block: 'center' }));
     } finally {
       setEnviando(false);
     }
@@ -76,6 +78,7 @@ function FeedbackCompletoModal({ item, onClose, onSalvo }) {
       {item && (
         <>
           <p className="small muted">{item.membro.nomeCompleto} · na célula desde {formatarData(item.dataEntrada)}</p>
+          {erro && <div id="erro-feedback" className="alert alert--danger" style={{ marginBottom: 12 }}>{erro}</div>}
           <div className="form-grid">
             <SelectField label="Status de adaptação" value={f.statusAdaptacao} onChange={set('statusAdaptacao')} options={STATUS_ADAPTACAO} placeholder="Selecione" />
             <SelectField
@@ -91,7 +94,6 @@ function FeedbackCompletoModal({ item, onClose, onSalvo }) {
             <TextAreaField className="span-2" label="Comentários do membro" value={f.comentariosMembro} onChange={set('comentariosMembro')} />
             <TextAreaField className="span-2" label="Avaliação do líder" value={f.avaliacaoLider} onChange={set('avaliacaoLider')} />
           </div>
-          {erro && <div className="alert alert--danger" style={{ marginTop: 12 }}>{erro}</div>}
         </>
       )}
     </Modal>
