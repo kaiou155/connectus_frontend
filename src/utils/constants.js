@@ -117,3 +117,10 @@ export const UFS = [
 export const SCORE_MINIMO = 65;
 
 export const CHAVE_PLATAFORMA_DEMO = 'conectus-plataforma';
+
+export const PESOS_MATCHING = {
+  distancia: 0.4,
+  idade: 0.25,
+  disponibilidade: 0.2,
+  perfil: 0.15,
+};

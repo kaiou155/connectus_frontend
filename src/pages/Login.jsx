@@ -1,11 +1,12 @@
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
-import { LogIn } from 'lucide-react';
+import { Info, LogIn } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { config } from '../services/config';
 import { TextField } from '../components/ui';
 import { isEmail } from '../utils/validators';
 import { AuthLogo } from '../components/Marca';
+import SobreConectusModal from '../components/SobreConectusModal';
 
 const CONTAS_DEMO = [
   { email: 'voluntario@conectus.app', papel: 'Voluntária', nome: 'Carolina Magalhães' },
@@ -22,6 +23,8 @@ export default function Login() {
   const [senha, setSenha] = useState('');
   const [erro, setErro] = useState('');
   const [enviando, setEnviando] = useState(false);
+  const [sobreAberto, setSobreAberto] = useState(false);
+  const fecharSobre = useCallback(() => setSobreAberto(false), []);
 
   if (usuario) return <Navigate to="/" replace />;
 
@@ -86,9 +89,19 @@ export default function Login() {
           </button>
         </form>
 
-        <p className="small muted" style={{ textAlign: 'center', marginTop: 18 }}>
-          Sua igreja ainda não usa o Conectus? <Link to="/cadastro-igreja" className="strong">Cadastrar igreja</Link>
-        </p>
+        <div className="auth-alternativas">
+          <p className="small muted">Sua igreja ainda não usa o Conectus?</p>
+          <div className="auth-alternativas__botoes">
+            <Link to="/cadastro-igreja" className="btn">
+              Cadastrar igreja
+            </Link>
+            <button type="button" className="btn btn--ghost" onClick={() => setSobreAberto(true)}>
+              <Info size={16} /> O que é o Conectus?
+            </button>
+          </div>
+        </div>
+
+        <SobreConectusModal open={sobreAberto} onClose={fecharSobre} />
 
         {config.useMock && (
           <div className="demo-accounts">

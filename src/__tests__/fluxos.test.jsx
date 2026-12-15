@@ -37,6 +37,22 @@ describe('login', () => {
     render(<App />);
     expect(await screen.findByRole('heading', { name: 'Entrar' })).toBeTruthy();
   });
+
+  it('explica o que é o Conectus sem sair do login', async () => {
+    ir('/login');
+    render(<App />);
+    fireEvent.click(await screen.findByRole('button', { name: /O que é o Conectus\?/ }));
+    const dialogo = await screen.findByRole('dialog', { name: 'O que é o Conectus' });
+    expect(within(dialogo).getByText('Três sugestões de célula')).toBeTruthy();
+    expect(within(dialogo).getByText(/distância \(40%\)/)).toBeTruthy();
+    expect(within(dialogo).getByText(/a partir de R\$ 49 por mês/)).toBeTruthy();
+    expect(within(dialogo).getByRole('link', { name: 'Cadastrar minha igreja' }).getAttribute('href')).toBe('/cadastro-igreja');
+
+    fireEvent.click(within(dialogo).getByRole('button', { name: 'Voltar ao login' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    expect(window.location.pathname).toBe('/login');
+    expect(screen.getByRole('link', { name: 'Cadastrar igreja' }).getAttribute('href')).toBe('/cadastro-igreja');
+  });
 });
 
 async function entrarComCredenciais(email, senha) {

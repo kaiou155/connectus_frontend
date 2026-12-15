@@ -1,11 +1,7 @@
 import { calcularIdade } from '../../utils/format';
+import { PESOS_MATCHING } from '../../utils/constants';
 
-export const PESOS = {
-  distancia: 0.4,
-  idade: 0.25,
-  disponibilidade: 0.2,
-  perfil: 0.15,
-};
+export const PESOS = PESOS_MATCHING;
 
 export const RAIO_MAXIMO_KM = 12;
 
